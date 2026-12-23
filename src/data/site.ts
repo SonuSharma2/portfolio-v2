@@ -19,7 +19,7 @@ export const me = {
   phone: '+977-986-047-6428',
   availability: 'Open to QA & test automation roles',
   github: 'https://github.com/SonuSharma2',
-  linkedin: 'https://www.linkedin.com/in/sonusharma92/',
+  linkedin: 'https://www.linkedin.com/in/sonu-sharmaa/',
   resume: '/Sonu_Sharma_CV.pdf',
 };
 
