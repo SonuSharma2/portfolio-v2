@@ -1,24 +1,22 @@
 {
   "name": "sonu-sharma-portfolio",
-  "version": "1.0.0",
-  "description": "Personal Portfolio & QA Automation Showcase for Sonu Sharma — QA Analyst & Test Automation Engineer",
-  "main": "server.py",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
   "scripts": {
-    "start": "python server.py",
-    "dev": "python server.py",
-    "test": "pytest tests/ -v"
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "playwright test"
   },
-  "keywords": [
-    "portfolio",
-    "qa-analyst",
-    "test-automation",
-    "selenium",
-    "playwright",
-    "pytest",
-    "azure-boards",
-    "nextjs",
-    "terminal"
-  ],
-  "author": "Sonu Sharma <sonushar059@gmail.com>",
-  "license": "MIT"
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.1",
+    "astro": "^7.5.3"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1"
+  }
 }

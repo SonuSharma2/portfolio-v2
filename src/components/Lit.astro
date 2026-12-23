@@ -1,0 +1,9 @@
+---
+// Text that lights up word by word on scroll. Phrases in `marks` get a highlighter sweep.
+const { text, marks = [] } = Astro.props as { text: string; marks?: string[] };
+const parts = marks.length ? text.split(new RegExp(`(${marks.map((m) => m.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`)) : [text];
+const words = (s: string) => s.split(/(\s+)/);
+---
+{parts.map((p) => marks.includes(p)
+  ? <mark>{words(p).map((w) => (w.trim() ? <span class="w">{w}</span> : w))}</mark>
+  : words(p).map((w) => (w.trim() ? <span class="w">{w}</span> : w)))}

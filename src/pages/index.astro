@@ -1,0 +1,298 @@
+---
+import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource-variable/jetbrains-mono';
+import '@fontsource/instrument-serif/400-italic.css';
+import '../styles/global.css';
+import { features, me, skills, experience, projects, academic, bugReport, education } from '../data/site';
+import Lit from '../components/Lit.astro';
+import Kit from '../components/Kit.astro';
+import Bug from '../components/Bug.astro';
+import { suite } from '../scripts/api-tests';
+import spec from '../../tests/site.spec.ts?raw';
+
+// The list of checks shown on the page is read from the real test file.
+const checks = [...spec.matchAll(/^\s*test\('([^']+)'/gm)].map((m) => m[1])
+  .filter((name) => features.reportBug || !name.startsWith('bug report tool'))
+  .filter((name) => features.sampleReport || !name.startsWith('bug demo'));
+const nav = [['about', 'About'], ['toolkit', 'Toolkit'], ['experience', 'Experience'], ['work', 'Work'], ['api', 'API testing'], ['contact', 'Contact']];
+const places = ['Sterling Wells', 'Brahmabyte', 'Heal Home Care', 'Freelancer Unit', 'SauceDemo project'];
+const products: [string, string][] = [
+  ['Backpack', 'M14 16a10 10 0 0 1 20 0v22H14zM19 26h10v7H19zM20 8a4 4 0 0 1 8 0'],
+  ['Bike light', 'M10 20h18v10H10zM28 18l8-4v22l-8-4zM15 20v-5h8v5'],
+  ['Bolt T-shirt', 'M16 9l-9 7 4 6 4-2v20h18V20l4 2 4-6-9-7a8 8 0 0 1-16 0zM25 20l-4 7h6l-4 7'],
+  ['Fleece jacket', 'M17 9l-9 6v22h7V22v18h18V22v15h7V15l-9-6-7 5zM24 14v26'],
+  ['Onesie', 'M17 9l-8 6 3 6 4-2v14l5 7h6l5-7V19l4 2 3-6-8-6a7 7 0 0 1-14 0zM24 20v12'],
+  ['Red T-shirt', 'M16 9l-9 7 4 6 4-2v20h18V20l4 2 4-6-9-7a8 8 0 0 1-16 0z'],
+];
+const strip = skills.flatMap((g) => g.items.map((i) => i.name));
+const title = `${me.name} | ${me.title}, Kathmandu`;
+const description = 'QA Analyst in Kathmandu. Manual, regression and API testing, plus automation with Selenium, Playwright and Pytest.';
+const og = new URL('/og.png', Astro.site).href;
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={Astro.site} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#0a0a09" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={Astro.site} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={og} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify({
+      '@context': 'https://schema.org', '@type': 'Person', name: me.name, jobTitle: me.title,
+      url: Astro.site, email: me.email, sameAs: [me.github, me.linkedin], worksFor: { '@type': 'Organization', name: experience[0].company },
+    })} />
+    <script is:inline>
+      try { if (!sessionStorage.getItem('loaded') && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('loading'); } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="loader" aria-hidden="true">
+      <ul class="mono"><li>Fonts loaded</li><li>Every menu link has a target</li><li>API responds</li><li>5 bugs released</li></ul>
+      <p class="mono">Testing this page before you see it</p>
+      <div class="count"><b>0</b>%</div>
+      <div class="track"><i></i></div>
+    </div>
+    <canvas id="field" aria-hidden="true"></canvas>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+      <a class="logo" href="#hero"><b>✓</b> Sonu Sharma</a>
+      <nav aria-label="Sections">{nav.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}</nav>
+      <button id="inspect" class="hunt" aria-pressed="false">Inspect</button>
+      <button id="hunt" class="hunt">Bugs <b>0/5</b></button>
+      {features.reportBug && <button class="chip" data-report aria-label="Report a bug">Report<span> a bug</span></button>}
+    </header>
+
+    <main id="main">
+      <section id="hero" class="hero">
+        <canvas id="graph" aria-hidden="true"></canvas>
+        <div class="hero-copy">
+          <h1>Sonu<br />Sharma<span class="stop">.</span></h1>
+          <p class="role">{me.title} <span>in Kathmandu, Nepal</span></p>
+          <p class="serif tag">{me.headline}</p>
+          <div class="actions">
+            <a class="btn primary" href="#work">See my work</a>
+            <a class="btn" href={me.resume} target="_blank" rel="noopener">View CV</a>
+          </div>
+        </div>
+        <div class="hero-foot mono">
+          <span><i class="live"></i>{me.availability}</span>
+          <span class="sim">Simulation: <span id="stats">0 checks, 0 bugs caught</span>. Click a node to break it.</span>
+          <button id="motion" class="link">Pause animation</button>
+        </div>
+      </section>
+
+      <div class="strip mono" aria-hidden="true"><div>{[0, 1].map(() => <span>{strip.map((s) => <>{s}<i>✓</i></>)}</span>)}</div></div>
+
+      <section id="about" class="wrap about">
+        <Bug where="About" delay={0} />
+        <div>
+          <h2>About</h2>
+          <p class="lead lit"><Lit text={me.summary} marks={me.highlights} /></p>
+          <dl class="facts">
+            <div><dt>Testing since</dt><dd>Nov 2023</dd></div>
+            <div><dt>QA roles</dt><dd>3</dd></div>
+            <div><dt>Now at</dt><dd>Sterling Wells</dd></div>
+          </dl>
+        </div>
+        <div class="lanyard">
+          <div id="badge" class="badge">
+            <div class="slot"></div>
+            <img src="/avatar.webp" width="576" height="633" alt="Portrait of Sonu Sharma" draggable="false" loading="lazy" />
+            <strong>{me.name}</strong>
+            <span class="mono">{me.title}</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="toolkit" class="wrap">
+        <Bug where="Toolkit" delay={-7} />
+        <h2>Test toolkit</h2>
+        <p class="sub lit"><Lit text="What I test with, and where I used it." marks={['where I used it']} /></p>
+        <div class="filters">
+          <div role="group" aria-label="Show skills used at">
+            <button data-filter="" aria-pressed="true">All</button>
+            {places.map((p) => <button data-filter={p} aria-pressed="false">{p}</button>)}
+          </div>
+          <p id="kit-count" class="mono" role="status">{strip.length} skills</p>
+        </div>
+        <Kit />
+      </section>
+
+      <section id="experience" class="wrap">
+        <Bug where="Experience" delay={-3} />
+        <h2>Experience</h2>
+        <div class="log">
+          {experience.map((e, i) => (
+            <details open={i === 0} class:list={{ now: e.current }}>
+              <summary>
+                <span class="mono when">{e.period}{e.current && <b>Current</b>}</span>
+                <span class="what">{e.role} <em class="serif">at</em> {e.company}</span>
+                <span class="mono dim">{e.type}</span>
+              </summary>
+              <ul class="duties">{e.highlights.map((h) => <li>{h}</li>)}</ul>
+              <a class="link" href={e.url} target="_blank" rel="noopener">Visit {e.company}</a>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <section id="work" class="wrap">
+        <Bug where="Work" delay={-11} />
+        <h2>Work</h2>
+        {features.sampleReport && <article class="ticket" id="bug-report">
+          <h3>How I write a bug report</h3>
+          <p class="sub lit"><Lit text="A sample from SauceDemo, a public practice site, so you can reproduce it yourself." marks={['reproduce it yourself']} /></p>
+          <div class="panel">
+            <p class="ticket-title"><span class="mono sev">{bugReport.severity}</span>{bugReport.title}</p>
+            <div class="ticket-grid">
+              <div><h4>Steps to reproduce</h4><ol>{bugReport.steps.map((s) => <li>{s}</li>)}</ol></div>
+              <div><h4>Expected</h4><p>{bugReport.expected}</p><h4>Actual</h4><p>{bugReport.actual}</p></div>
+              <div><h4>Environment</h4><p>{bugReport.environment}</p><h4>Priority</h4><p>{bugReport.priority}</p></div>
+            </div>
+            <div class="demo">
+              <div class="demo-bar">
+                <h4>See the bug: log in as</h4>
+                <div class="filters" role="group" aria-label="Log in as">
+                  <button class="mono" data-user="standard_user" aria-pressed="true">standard_user</button>
+                  <button class="mono" data-user="problem_user" aria-pressed="false">problem_user</button>
+                </div>
+                <p id="verdict" class="ok" role="status">Pass: six products, six images</p>
+              </div>
+              <ul id="shop">
+                {products.map(([name, d], i) => (
+                  <li style={`--i:${i}`}>
+                    <div class="flip" aria-hidden="true">
+                      <svg viewBox="0 0 48 48"><path d={d} /></svg>
+                      <svg viewBox="0 0 48 48" class="wrong"><path d="M9 11h30v26H9zM18 19v3M30 19v3M17 31a8 8 0 0 1 14 0" /></svg>
+                    </div>
+                    {name}
+                  </li>
+                ))}
+              </ul>
+              <p class="note">Drawn illustration of the behaviour on the real site.</p>
+            </div>
+          </div>
+        </article>}
+        <div class="stack">
+        {projects.map((p, i) => (
+          <article class="case" style={`--i:${i}`}>
+            <div>
+              <p class="mono dim">{p.kind}, {p.year}</p>
+              <h3>{p.title}</h3>
+              <p>{p.summary}</p>
+              <ul class="tags mono">{p.stack.map((s) => <li>{s}</li>)}</ul>
+              <a class="btn" href={p.url} target="_blank" rel="noopener">{p.code ? 'View the code' : `Visit ${new URL(p.url).hostname}`}</a>
+            </div>
+            <div class="panel mono">
+              {p.code && <><div class="bar"><i></i><i></i><i></i><span>{p.code.file}</span></div><pre tabindex="0" aria-label={`Code from ${p.code.file}`}>{p.code.text}</pre></>}
+              {p.coverage && <><div class="bar"><i></i><i></i><i></i><span>{slug(p.title)}/scope</span></div>
+                <div class="scope">{Object.entries(p.coverage).map(([k, v]) => <div><h4>{k}</h4><ul>{v.map((x) => <li>{x}</li>)}</ul></div>)}</div></>}
+            </div>
+          </article>
+        ))}
+        </div>
+
+        <div class="pair">
+          <article>
+            <h3>This site is tested too</h3>
+            <p>These Playwright checks run before every deploy. If one fails, the site does not ship.</p>
+            <ul class="checks mono">{checks.map((c) => <li>{c}</li>)}</ul>
+          </article>
+          <article>
+            <h3>Built at university</h3>
+            {academic.map((a) => <p><strong>{a.title}</strong>, {a.year}<br />{a.text}</p>)}
+            <h3>Education</h3>
+            {education.map((e) => <p><strong>{e.degree}</strong>, {e.year}<br />{e.school}, {e.result}</p>)}
+          </article>
+        </div>
+      </section>
+
+      <section id="api" class="wrap">
+        <Bug where="API testing" delay={-5} />
+        <h2>API testing</h2>
+        <p class="sub lit"><Lit text="This site serves its content as JSON, so you can watch me test it. These checks run live in your browser." marks={['run live in your browser']} /></p>
+        <div class="panel play mono">
+          <div class="req"><b>GET</b><span id="api-url">/api/v1/{Object.keys(suite)[0]}.json</span><button id="api-all" class="btn primary">Run all tests</button></div>
+          <div class="ends" role="group" aria-label="Test cases">
+            {Object.keys(suite).map((n, i) => <button data-endpoint={n} aria-pressed={i === 0 ? 'true' : 'false'}><span>{n === 'salary-history' ? 'Negative: /salary-history' : `/${n}`}</span><i></i></button>)}
+          </div>
+          <div class="res">
+            <p id="api-status" role="status">Pick an endpoint, or run all tests.</p>
+            <ul id="api-checks"></ul>
+            <h3 class="mono">Response body</h3>
+            <pre id="api-body" tabindex="0" aria-label="Response body">No request sent yet.</pre>
+          </div>
+        </div>
+      </section>
+
+      <section id="contact" class="wrap contact">
+        <div>
+          <h2>Open a hiring ticket</h2>
+          <p class="lead lit"><Lit text="Need someone to catch bugs before your users do?" marks={['before your users do']} /></p>
+          <ul class="reach">
+            <li><a href={`mailto:${me.email}`}>{me.email}</a></li>
+            <li><a href={`tel:${me.phone.replace(/-/g, '')}`}>{me.phone}</a></li>
+            <li><a href={me.github} target="_blank" rel="noopener">github.com/SonuSharma2</a></li>
+            <li><a href={me.linkedin} target="_blank" rel="noopener">linkedin.com/in/sonusharma92</a></li>
+          </ul>
+        </div>
+        <form id="contact-form" class="panel">
+          <dl class="meta"><div><dt>Type</dt><dd>Job opening</dd></div><div><dt>Assignee</dt><dd>{me.name}</dd></div><div><dt>Status</dt><dd class="open">Open</dd></div></dl>
+          <label>Title<input name="subject" required /></label>
+          <div class="two"><label>Your name<input name="name" autocomplete="name" required /></label>
+          <label>Your email<input name="email" type="email" autocomplete="email" required /></label></div>
+          <label>Description<textarea name="message" rows="4" required></textarea></label>
+          <button class="btn primary">{import.meta.env.PUBLIC_WEB3FORMS_KEY ? 'Submit ticket' : 'Submit by email'}</button>
+          <p id="form-note" role="status"></p>
+        </form>
+      </section>
+    </main>
+
+    <footer class="wrap mono"><span>© {new Date().getFullYear()} {me.name}</span>{features.reportBug && <button class="link" data-report>Found a real bug? Report it</button>}</footer>
+
+    <div id="probe" class="mono" aria-hidden="true" hidden><span></span></div>
+    <p id="toast" role="status"></p>
+
+    {features.reportBug && <dialog id="report" aria-labelledby="report-title">
+      <div class="report-head"><h2 id="report-title">Report a bug</h2><button id="report-close" class="link" type="button">Close</button></div>
+      <div class="report-body">
+        <form id="report-form" novalidate>
+          <label>Title<input name="title" placeholder="What is broken, and where" /></label>
+          <fieldset><legend>Severity</legend>
+            {['Critical', 'Major', 'Minor', 'Trivial'].map((x) => <label><input type="radio" name="severity" value={x} checked={x === 'Minor'} /><span>{x}</span></label>)}
+          </fieldset>
+          <label>Steps to reproduce, one per line<textarea name="steps" rows="4" placeholder={'Open the Work section\nClick problem_user'}></textarea></label>
+          <div class="two">
+            <label>Expected result<textarea name="expected" rows="2"></textarea></label>
+            <label>Actual result<textarea name="actual" rows="2"></textarea></label>
+          </div>
+          <div class="actions"><button class="btn primary">Send by email</button><button id="report-copy" class="btn" type="button">Copy report</button></div>
+          <p id="report-note" role="status"></p>
+        </form>
+        <aside>
+          <h3>A good report has</h3>
+          <ul class="rules">
+            <li data-rule="title">A specific title</li>
+            <li data-rule="steps">At least two steps</li>
+            <li data-rule="expected">An expected result</li>
+            <li data-rule="actual">A different actual result</li>
+            <li class="done">The environment</li>
+          </ul>
+          <p id="report-score" role="status"></p>
+          <h3>Environment, filled in for you</h3>
+          <dl id="report-env"></dl>
+        </aside>
+      </div>
+    </dialog>}
+    <script>import '../scripts/main.ts';</script>
+  </body>
+</html>

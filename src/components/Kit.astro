@@ -1,0 +1,27 @@
+---
+import { skills, toolkitDesign } from '../data/site';
+// One card per skill group. Order and size come from CSS (.k0 to .k4).
+const where = (g: (typeof skills)[number]) => [...new Set(g.items.flatMap((s) => s.usedAt?.split(', ') ?? []))].join(', ');
+---
+<div class={`kit kit-${toolkitDesign}`}>
+  {skills.map((g, i) => (
+    <div class:list={['card', `k${i}`, { picked: i === 0 }]}>
+      <div class="art" aria-hidden="true">
+        {i === 0 && <svg viewBox="0 0 160 100"><g class="rows">{[0, 1, 2].map((r) => <g style={`--r:${r}`}><rect x="10" y={10 + r * 30} width="20" height="20" rx="5" /><path class="tick" pathLength="1" d={`M14 ${20 + r * 30}l5 5 8-10`} /><path d={`M44 ${20 + r * 30}h${[96, 70, 84][r]}`} /></g>)}</g></svg>}
+        {i === 1 && <svg viewBox="0 0 160 100"><rect x="14" y="10" width="132" height="80" rx="8" /><path d="M14 28h132" /><rect class="press" x="84" y="58" width="44" height="18" rx="9" /><path d="M30 44h60M30 56h36" /><path class="cursor" d="M0 0l0 17 5-4 4 8 4-2-4-8h7z" /></svg>}
+        {i === 2 && <svg viewBox="0 0 160 100"><path d="M58 12v76M104 12v76" /><rect x="14" y="16" width="34" height="18" rx="4" /><rect x="14" y="68" width="34" height="18" rx="4" /><rect x="114" y="16" width="34" height="18" rx="4" /><rect class="ticket-move" x="14" y="42" width="34" height="18" rx="4" /></svg>}
+        {i === 3 && <svg viewBox="0 0 160 100"><circle cx="24" cy="50" r="14" /><rect x="120" y="32" width="30" height="36" rx="6" /><path d="M128 44h14M128 54h14M42 42h74M42 58h74" /><circle class="req-dot" cx="42" cy="42" r="4.500" /><circle class="res-dot" cx="116" cy="58" r="4.500" /></svg>}
+        {i === 4 && <svg viewBox="0 0 160 100">{[[14, 60], [30, 92], [30, 70], [14, 44]].map(([x, w], r) => <path class="line" pathLength="1" style={`--r:${r}`} d={`M${x} ${18 + r * 21}h${w}`} />)}</svg>}
+      </div>
+      <h3>{g.group}</h3>
+      <ul>
+        {g.items.map((s) => (
+          <li data-used={s.usedAt ?? ''}>
+            {s.usedAt ? <button type="button" data-name={s.name}>{s.name}</button> : <span>{s.name}</span>}
+          </li>
+        ))}
+      </ul>
+      <p class="where" data-default={`Where: ${where(g)}`}>Where: {where(g)}</p>
+    </div>
+  ))}
+</div>
