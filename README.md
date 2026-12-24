@@ -1,6 +1,6 @@
 # Sonu Sharma, QA portfolio
 
-Static site built with Astro. No UI framework; the animations, API tests and bug report tool are plain TypeScript.
+Static site built with Astro. No UI framework; the animations and API tests are plain TypeScript.
 
     npm install
     npm run dev                                      # http://localhost:4321

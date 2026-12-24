@@ -71,13 +71,13 @@ function toolkit() {
     items.forEach((li) => { const hit = !f || li.dataset.used!.includes(f); li.classList.toggle('off', !hit); li.classList.toggle('hit', hit && !!f); if (hit) n++; });
     out.textContent = f ? `${n} of ${items.length} skills: ${b.textContent}` : `${items.length} skills`;
   }));
-  // Rows design: one row is lit. The mouse picks it, or scrolling does on touch screens.
-  const rows = all<HTMLElement>('.kit-rows .card');
+  // One row is lit. The mouse picks it, or scrolling does on touch screens.
+  const rows = all<HTMLElement>('.kit .card');
   const light = (row: Element) => rows.forEach((r) => r.classList.toggle('picked', r === row));
   if (matchMedia('(hover: hover)').matches) rows.forEach((r) => { r.addEventListener('pointerenter', () => light(r)); r.addEventListener('focusin', () => light(r)); });
   else { const mid = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && light(e.target)), { rootMargin: '-45% 0px -54% 0px' }); rows.forEach((r) => mid.observe(r)); }
 
-  // Pointing at a skill shows where it was used, at the bottom of its card.
+  // Pointing at a skill shows where it was used, under the skills.
   all<HTMLElement>('.kit .card').forEach((card) => {
     const line = card.querySelector<HTMLElement>('.where')!;
     const show = (e: Event) => {
@@ -87,26 +87,10 @@ function toolkit() {
     };
     ['pointerover', 'focusin', 'click'].forEach((t) => card.addEventListener(t, show));
     ['pointerleave', 'focusout'].forEach((t) => card.addEventListener(t, () => { line.textContent = line.dataset.default!; line.classList.remove('one'); }));
-    card.addEventListener('pointermove', (e) => { const r = card.getBoundingClientRect(); card.style.setProperty('--x', `${e.clientX - r.left}px`); card.style.setProperty('--y', `${e.clientY - r.top}px`); });
   });
 }
 
-// 4. Bug report demo: switch user and see the defect.
-function bugDemo() {
-  const shop = document.querySelector<HTMLElement>('#shop');
-  if (!shop) return; // section is switched off
-  const verdict = document.querySelector<HTMLElement>('#verdict')!;
-  const buttons = all<HTMLButtonElement>('[data-user]');
-  buttons.forEach((b) => b.addEventListener('click', () => {
-    const broken = b.dataset.user === 'problem_user';
-    buttons.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
-    shop.classList.toggle('broken', broken);
-    verdict.className = broken ? 'bad' : 'ok';
-    verdict.textContent = broken ? 'Fail: one image repeated on all six products' : 'Pass: six products, six images';
-  }));
-}
-
-// 5. Checklists tick themselves off, and the nav shows where you are.
+// 4. Checklists tick themselves off, and the nav shows where you are.
 function scrolling() {
   const seen = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('seen'); seen.unobserve(e.target); } }), { threshold: 0.35 });
   all<HTMLElement>('.scope, .checks').forEach((l) => {
@@ -121,7 +105,7 @@ function scrolling() {
   all('main section[id]').forEach((s) => here.observe(s));
 }
 
-// 6. Project panels tilt towards the cursor.
+// 5. Project panels tilt towards the cursor.
 function tilt() {
   all<HTMLElement>('.case .panel').forEach((p) => {
     p.addEventListener('pointermove', (e) => {
@@ -133,7 +117,7 @@ function tilt() {
   });
 }
 
-// 7. Section headings rise letter by letter. Words stay whole so lines wrap normally.
+// 6. Section headings rise letter by letter. Words stay whole so lines wrap normally.
 function headings() {
   const seen = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }), { threshold: 0.4 });
   all<HTMLElement>('main h2').forEach((h) => {
@@ -148,7 +132,7 @@ function headings() {
   });
 }
 
-// 8. Main buttons lean towards the cursor.
+// 7. Main buttons lean towards the cursor.
 function magnets() {
   all<HTMLElement>('.btn').forEach((b) => {
     b.addEventListener('pointermove', (e) => {
@@ -160,7 +144,7 @@ function magnets() {
   });
 }
 
-// 9. Confetti of passed checks when every bug is caught.
+// 8. Confetti of passed checks when every bug is caught.
 function celebrate() {
   if (!moving()) return;
   for (let i = 0; i < 44; i++) {
@@ -177,7 +161,7 @@ function celebrate() {
   }
 }
 
-// 10. Reading highlight: words light up with scroll, then the marker sweeps key phrases.
+// 9. Reading highlight: words light up with scroll, then the marker sweeps key phrases.
 function reading() {
   const blocks = all<HTMLElement>('.lit').map((el) => ({ el, words: [...el.querySelectorAll<HTMLElement>('.w')], marks: [...el.querySelectorAll<HTMLElement>('mark')] }));
   let queued = false;
@@ -197,4 +181,4 @@ function reading() {
   update();
 }
 
-export function initPlay() { reading(); headings(); magnets(); letters(); bugHunt(); toolkit(); bugDemo(); scrolling(); tilt(); }
+export function initPlay() { reading(); headings(); magnets(); letters(); bugHunt(); toolkit(); scrolling(); tilt(); }

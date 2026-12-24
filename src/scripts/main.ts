@@ -1,11 +1,10 @@
-import { features, me } from '../data/site';
+import { me } from '../data/site';
 import { runTest, suite } from './api-tests';
 import { startField } from './field';
 import { initInspect } from './inspect';
 import { runLoader } from './loader';
 import { initPlay } from './play';
 import { startGraph } from './graph';
-import { initReport } from './report';
 
 const $ = <T extends Element>(s: string) => document.querySelector<T>(s)!;
 const root = document.documentElement;
@@ -119,7 +118,6 @@ form.addEventListener('submit', async (e) => {
   } catch { note.textContent = `The message was not sent. Please write to ${me.email} instead.`; }
 });
 
-if (features.reportBug) initReport();
 initPlay();
 initInspect();
 runLoader();
