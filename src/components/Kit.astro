@@ -1,11 +1,11 @@
 ---
-import { skills, toolkitDesign } from '../data/site';
-// One card per skill group. Order and size come from CSS (.k0 to .k4).
+import { skills } from '../data/site';
+// One full-width row per skill group.
 const where = (g: (typeof skills)[number]) => [...new Set(g.items.flatMap((s) => s.usedAt?.split(', ') ?? []))].join(', ');
 ---
-<div class={`kit kit-${toolkitDesign}`}>
+<div class="kit">
   {skills.map((g, i) => (
-    <div class:list={['card', `k${i}`, { picked: i === 0 }]}>
+    <div class:list={['card', { picked: i === 0 }]}>
       <div class="art" aria-hidden="true">
         {i === 0 && <svg viewBox="0 0 160 100"><g class="rows">{[0, 1, 2].map((r) => <g style={`--r:${r}`}><rect x="10" y={10 + r * 30} width="20" height="20" rx="5" /><path class="tick" pathLength="1" d={`M14 ${20 + r * 30}l5 5 8-10`} /><path d={`M44 ${20 + r * 30}h${[96, 70, 84][r]}`} /></g>)}</g></svg>}
         {i === 1 && <svg viewBox="0 0 160 100"><rect x="14" y="10" width="132" height="80" rx="8" /><path d="M14 28h132" /><rect class="press" x="84" y="58" width="44" height="18" rx="9" /><path d="M30 44h60M30 56h36" /><path class="cursor" d="M0 0l0 17 5-4 4 8 4-2-4-8h7z" /></svg>}

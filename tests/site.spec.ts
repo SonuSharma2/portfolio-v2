@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { features, me, api, projects, skills } from '../src/data/site';
+import { me, api, projects, skills } from '../src/data/site';
 import { suite } from '../src/scripts/api-tests';
 
 test('page loads with no console errors or failed requests', async ({ page }) => {
@@ -52,39 +52,6 @@ test('animation runs, pauses and respects reduced motion', async ({ page }) => {
   await page.reload();
   await expect(page.getByRole('button', { name: 'Play animation' })).toBeVisible();
   await expect(stats).toHaveText(/^0 checks/);
-});
-
-test('bug report tool blocks incomplete reports and builds complete ones', async ({ page }) => {
-  test.skip(!features.reportBug, 'feature is switched off');
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t: string) => { (window as any).copied = t; } } });
-  });
-  await page.goto('/');
-  await page.locator('.top').getByRole('button', { name: 'Report a bug' }).click();
-  const box = page.getByRole('dialog', { name: 'Report a bug' });
-  await expect(box.locator('#report-env')).toContainText('Chrome');
-
-  await box.getByRole('button', { name: 'Copy report' }).click();
-  await expect(box.locator('#report-note')).toContainText('Still missing: a specific title');
-
-  await box.getByLabel('Title').fill('Submit button does nothing');
-  await box.getByRole('radio', { name: 'Major' }).check();
-  await box.getByLabel('Steps to reproduce').fill('1. Open the page\n- Click Submit');
-  await box.getByLabel('Expected result').fill('The form is sent');
-  await box.getByLabel('Actual result').fill('the form is sent');
-  await expect(box.locator('#report-score')).toContainText('4 of 5');
-  await box.getByLabel('Actual result').fill('Nothing happens');
-  await expect(box.locator('#report-score')).toContainText('Ready to send');
-
-  await box.getByRole('button', { name: 'Copy report' }).click();
-  const copied = await page.evaluate(() => (window as any).copied);
-  expect(copied).toContain('Severity: Major');
-  expect(copied).toContain('1. Open the page\n2. Click Submit');
-
-  const { violations } = await new AxeBuilder({ page }).include('#report').analyze();
-  expect(violations.map((v) => v.id)).toEqual([]);
-  await page.keyboard.press('Escape');
-  await expect(box).toBeHidden();
 });
 
 test('API returns the same data the page shows', async ({ request }) => {
@@ -153,16 +120,7 @@ test('toolkit filter shows the right skills', async ({ page }) => {
   await expect(page.locator('.kit li.hit')).toHaveCount(expected);
   await expect(page.locator('#kit-count')).toContainText(`${expected} of`);
   await page.getByRole('button', { name: 'Playwright', exact: true }).focus();
-  await expect(page.locator('.k1 .where')).toHaveText('Playwright: Brahmabyte, this site');
-});
-
-test('bug demo switches between pass and fail', async ({ page }) => {
-  test.skip(!features.sampleReport, 'section is switched off');
-  await page.goto('/');
-  await page.getByRole('button', { name: 'problem_user' }).click();
-  await expect(page.locator('#verdict')).toContainText('Fail');
-  await page.getByRole('button', { name: 'standard_user' }).click();
-  await expect(page.locator('#verdict')).toContainText('Pass');
+  await expect(page.locator('.card:nth-child(2) .where')).toHaveText('Playwright: Brahmabyte, this site');
 });
 
 test('inspect mode reports size and contrast', async ({ page, isMobile }) => {

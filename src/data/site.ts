@@ -1,12 +1,5 @@
 // Single source of truth. The page and the JSON API both read this file.
 
-// Set to true to show a hidden feature again.
-// reportBug: the "Report a bug" tool. sampleReport: "How I write a bug report" in Work.
-export const features = { reportBug: false, sampleReport: false };
-
-// Look of the Test toolkit: 'rows' (big full-width rows) or 'cards' (board of cards).
-export const toolkitDesign = 'rows' as 'rows' | 'cards';
-
 export const me = {
   name: 'Sonu Sharma',
   title: 'QA Analyst',
@@ -155,17 +148,6 @@ export const academic = [
   { title: 'Blockchain voting system', year: '2022', text: 'Final year project on Ethereum, trialled with 150 participants.' },
   { title: 'Bus ticket booking', year: '2021', text: 'Java app with seat tracking, fares, cancellations and an admin schedule.' },
 ];
-
-// A real, reproducible defect on a public practice site.
-export const bugReport = {
-  title: 'All product images are identical when logged in as problem_user',
-  environment: 'saucedemo.com, Chromium, desktop',
-  severity: 'Major',
-  priority: 'High',
-  steps: ['Open https://www.saucedemo.com', 'Log in as problem_user / secret_sauce', 'Look at the six products on the inventory page'],
-  expected: 'Each product shows its own photo.',
-  actual: 'All six products show the same unrelated image.',
-};
 
 export const education = [
   { degree: 'Bachelor in Computer Science (Hons)', school: 'Sunway International Business School, IUKL', year: '2022', result: '3.46 GPA' },

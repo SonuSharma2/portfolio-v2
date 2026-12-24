@@ -3,7 +3,7 @@ import '@fontsource-variable/bricolage-grotesque';
 import '@fontsource-variable/jetbrains-mono';
 import '@fontsource/instrument-serif/400-italic.css';
 import '../styles/global.css';
-import { features, me, skills, experience, projects, academic, bugReport, education } from '../data/site';
+import { me, skills, experience, projects, academic, education } from '../data/site';
 import Lit from '../components/Lit.astro';
 import Kit from '../components/Kit.astro';
 import Bug from '../components/Bug.astro';
@@ -11,19 +11,9 @@ import { suite } from '../scripts/api-tests';
 import spec from '../../tests/site.spec.ts?raw';
 
 // The list of checks shown on the page is read from the real test file.
-const checks = [...spec.matchAll(/^\s*test\('([^']+)'/gm)].map((m) => m[1])
-  .filter((name) => features.reportBug || !name.startsWith('bug report tool'))
-  .filter((name) => features.sampleReport || !name.startsWith('bug demo'));
+const checks = [...spec.matchAll(/^\s*test\('([^']+)'/gm)].map((m) => m[1]);
 const nav = [['about', 'About'], ['toolkit', 'Toolkit'], ['experience', 'Experience'], ['work', 'Work'], ['api', 'API testing'], ['contact', 'Contact']];
 const places = ['Sterling Wells', 'Brahmabyte', 'Heal Home Care', 'Freelancer Unit', 'SauceDemo project'];
-const products: [string, string][] = [
-  ['Backpack', 'M14 16a10 10 0 0 1 20 0v22H14zM19 26h10v7H19zM20 8a4 4 0 0 1 8 0'],
-  ['Bike light', 'M10 20h18v10H10zM28 18l8-4v22l-8-4zM15 20v-5h8v5'],
-  ['Bolt T-shirt', 'M16 9l-9 7 4 6 4-2v20h18V20l4 2 4-6-9-7a8 8 0 0 1-16 0zM25 20l-4 7h6l-4 7'],
-  ['Fleece jacket', 'M17 9l-9 6v22h7V22v18h18V22v15h7V15l-9-6-7 5zM24 14v26'],
-  ['Onesie', 'M17 9l-8 6 3 6 4-2v14l5 7h6l5-7V19l4 2 3-6-8-6a7 7 0 0 1-14 0zM24 20v12'],
-  ['Red T-shirt', 'M16 9l-9 7 4 6 4-2v20h18V20l4 2 4-6-9-7a8 8 0 0 1-16 0z'],
-];
 const strip = skills.flatMap((g) => g.items.map((i) => i.name));
 const title = `${me.name} | ${me.title}, Kathmandu`;
 const description = 'QA Analyst in Kathmandu. Manual, regression and API testing, plus automation with Selenium, Playwright and Pytest.';
@@ -68,7 +58,6 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(
       <nav aria-label="Sections">{nav.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}</nav>
       <button id="inspect" class="hunt" aria-pressed="false">Inspect</button>
       <button id="hunt" class="hunt">Bugs <b>0/5</b></button>
-      {features.reportBug && <button class="chip" data-report aria-label="Report a bug">Report<span> a bug</span></button>}
     </header>
 
     <main id="main">
@@ -148,40 +137,6 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(
       <section id="work" class="wrap">
         <Bug where="Work" delay={-11} />
         <h2>Work</h2>
-        {features.sampleReport && <article class="ticket" id="bug-report">
-          <h3>How I write a bug report</h3>
-          <p class="sub lit"><Lit text="A sample from SauceDemo, a public practice site, so you can reproduce it yourself." marks={['reproduce it yourself']} /></p>
-          <div class="panel">
-            <p class="ticket-title"><span class="mono sev">{bugReport.severity}</span>{bugReport.title}</p>
-            <div class="ticket-grid">
-              <div><h4>Steps to reproduce</h4><ol>{bugReport.steps.map((s) => <li>{s}</li>)}</ol></div>
-              <div><h4>Expected</h4><p>{bugReport.expected}</p><h4>Actual</h4><p>{bugReport.actual}</p></div>
-              <div><h4>Environment</h4><p>{bugReport.environment}</p><h4>Priority</h4><p>{bugReport.priority}</p></div>
-            </div>
-            <div class="demo">
-              <div class="demo-bar">
-                <h4>See the bug: log in as</h4>
-                <div class="filters" role="group" aria-label="Log in as">
-                  <button class="mono" data-user="standard_user" aria-pressed="true">standard_user</button>
-                  <button class="mono" data-user="problem_user" aria-pressed="false">problem_user</button>
-                </div>
-                <p id="verdict" class="ok" role="status">Pass: six products, six images</p>
-              </div>
-              <ul id="shop">
-                {products.map(([name, d], i) => (
-                  <li style={`--i:${i}`}>
-                    <div class="flip" aria-hidden="true">
-                      <svg viewBox="0 0 48 48"><path d={d} /></svg>
-                      <svg viewBox="0 0 48 48" class="wrong"><path d="M9 11h30v26H9zM18 19v3M30 19v3M17 31a8 8 0 0 1 14 0" /></svg>
-                    </div>
-                    {name}
-                  </li>
-                ))}
-              </ul>
-              <p class="note">Drawn illustration of the behaviour on the real site.</p>
-            </div>
-          </div>
-        </article>}
         <div class="stack">
         {projects.map((p, i) => (
           <article class="case" style={`--i:${i}`}>
@@ -257,42 +212,11 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(
       </section>
     </main>
 
-    <footer class="wrap mono"><span>© {new Date().getFullYear()} {me.name}</span>{features.reportBug && <button class="link" data-report>Found a real bug? Report it</button>}</footer>
+    <footer class="wrap mono"><span>© {new Date().getFullYear()} {me.name}</span></footer>
 
     <div id="probe" class="mono" aria-hidden="true" hidden><span></span></div>
     <p id="toast" role="status"></p>
 
-    {features.reportBug && <dialog id="report" aria-labelledby="report-title">
-      <div class="report-head"><h2 id="report-title">Report a bug</h2><button id="report-close" class="link" type="button">Close</button></div>
-      <div class="report-body">
-        <form id="report-form" novalidate>
-          <label>Title<input name="title" placeholder="What is broken, and where" /></label>
-          <fieldset><legend>Severity</legend>
-            {['Critical', 'Major', 'Minor', 'Trivial'].map((x) => <label><input type="radio" name="severity" value={x} checked={x === 'Minor'} /><span>{x}</span></label>)}
-          </fieldset>
-          <label>Steps to reproduce, one per line<textarea name="steps" rows="4" placeholder={'Open the Work section\nClick problem_user'}></textarea></label>
-          <div class="two">
-            <label>Expected result<textarea name="expected" rows="2"></textarea></label>
-            <label>Actual result<textarea name="actual" rows="2"></textarea></label>
-          </div>
-          <div class="actions"><button class="btn primary">Send by email</button><button id="report-copy" class="btn" type="button">Copy report</button></div>
-          <p id="report-note" role="status"></p>
-        </form>
-        <aside>
-          <h3>A good report has</h3>
-          <ul class="rules">
-            <li data-rule="title">A specific title</li>
-            <li data-rule="steps">At least two steps</li>
-            <li data-rule="expected">An expected result</li>
-            <li data-rule="actual">A different actual result</li>
-            <li class="done">The environment</li>
-          </ul>
-          <p id="report-score" role="status"></p>
-          <h3>Environment, filled in for you</h3>
-          <dl id="report-env"></dl>
-        </aside>
-      </div>
-    </dialog>}
     <script>import '../scripts/main.ts';</script>
   </body>
 </html>
