@@ -1,3 +1,5 @@
+import { animate, inView, scroll, stagger } from 'motion';
+
 // Small interactions. Everything still works with animation paused.
 
 const root = document.documentElement;
@@ -105,30 +107,51 @@ function scrolling() {
   all('main section[id]').forEach((s) => here.observe(s));
 }
 
-// 5. Project panels tilt towards the cursor.
-function tilt() {
-  all<HTMLElement>('.case .panel').forEach((p) => {
-    p.addEventListener('pointermove', (e) => {
+// 5. Project cards: spring in, sink back when the next card covers them, and tilt towards the cursor.
+function cards() {
+  const list = all<HTMLElement>('.stack .case');
+  inView(list, (card) => {
+    card.classList.add('in');
+    if (moving()) animate([...card.children], { opacity: [0, 1], y: [70, 0], scale: [0.94, 1] }, { type: 'spring', stiffness: 170, damping: 19, delay: stagger(0.12) });
+  }, { amount: 0.15 });
+
+  const stacked = matchMedia('(min-width: 900px) and (min-height: 680px)');
+  scroll(() => list.slice(0, -1).forEach((card, i) => {
+    const covered = Math.min(1, Math.max(0, 1 - (list[i + 1].getBoundingClientRect().top - 104) / (innerHeight - 104)));
+    card.style.scale = moving() && stacked.matches ? String(1 - covered * 0.06) : '';
+  }));
+
+  // Measured against the panel's flat position: the tilting edge would slip out from under the mouse.
+  list.forEach((card) => {
+    const p = card.querySelector<HTMLElement>('.panel')!;
+    let tilted = false;
+    const flatten = () => { if (tilted) { tilted = false; animate(p, { rotateX: 0, rotateY: 0 }, moving() ? { type: 'spring', stiffness: 260, damping: 11 } : { duration: 0 }); } };
+    card.addEventListener('pointermove', (e) => {
       if (e.pointerType === 'touch' || !moving()) return;
-      const r = p.getBoundingClientRect();
-      p.style.transform = `perspective(900px) rotateX(${((e.clientY - r.top) / r.height - 0.5) * -7}deg) rotateY(${((e.clientX - r.left) / r.width - 0.5) * 9}deg)`;
+      const r = card.getBoundingClientRect(), k = r.width / card.offsetWidth;
+      const x = (e.clientX - r.left) / k - p.offsetLeft, y = (e.clientY - r.top) / k - p.offsetTop;
+      if (x < 0 || y < 0 || x > p.offsetWidth || y > p.offsetHeight) return flatten();
+      tilted = true;
+      animate(p, { transformPerspective: 900, rotateX: (y / p.offsetHeight - 0.5) * -9, rotateY: (x / p.offsetWidth - 0.5) * 11 }, { type: 'spring', stiffness: 220, damping: 22 });
     });
-    p.addEventListener('pointerleave', () => { p.style.transform = ''; });
+    card.addEventListener('pointerleave', flatten);
   });
 }
 
-// 6. Section headings rise letter by letter. Words stay whole so lines wrap normally.
+// 6. Section headings spring up letter by letter. Words stay whole so lines wrap normally.
 function headings() {
-  const seen = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }), { threshold: 0.4 });
   all<HTMLElement>('main h2').forEach((h) => {
-    let i = 0;
     const words = h.textContent!.trim().split(/\s+/).map((word) => {
       const w = document.createElement('span'); w.className = 'word';
-      w.append(...[...word].map((c) => { const s = document.createElement('span'); s.textContent = c; s.style.setProperty('--i', String(i++)); return s; }));
+      w.append(...[...word].map((c) => { const s = document.createElement('span'); s.textContent = c; return s; }));
       return w;
     });
     h.replaceChildren(...words.flatMap((w, n) => (n ? [' ', w] : [w])));
-    h.classList.add('split'); seen.observe(h);
+    h.classList.add('split');
+    inView(h, () => {
+      h.classList.add('in');
+      if (moving()) animate(h.querySelectorAll('.word span'), { opacity: [0, 1], y: ['0.9em', '0em'], rotate: [16, 0] }, { type: 'spring', stiffness: 320, damping: 15, delay: stagger(0.03) });
+    }, { amount: 0.4 });
   });
 }
 
@@ -181,4 +204,4 @@ function reading() {
   update();
 }
 
-export function initPlay() { reading(); headings(); magnets(); letters(); bugHunt(); toolkit(); scrolling(); tilt(); }
+export function initPlay() { reading(); headings(); magnets(); letters(); bugHunt(); toolkit(); scrolling(); cards(); }

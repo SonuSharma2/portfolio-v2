@@ -161,3 +161,36 @@ test('toolkit rows keep their size when highlighted', async ({ page, isMobile })
     expect(await heights()).toEqual(before);
   }
 });
+
+test('headings and project cards animate in and end up fully visible', async ({ page }) => {
+  await page.goto('/');
+  const hidden = page.locator('#work h2 .word span').first();
+  await expect(hidden).toHaveCSS('opacity', '0');
+  for (const el of await page.locator('main h2, .stack .case').all()) {
+    await el.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' as ScrollBehavior }));
+    await expect(el).toHaveClass(/\bin\b/);
+  }
+  const faint = () => page.$$eval('main h2 .word span, .stack .case > *', (els) => els.filter((e) => getComputedStyle(e).opacity !== '1').length);
+  await expect.poll(faint).toBe(0);
+});
+
+test('pausing animation leaves headings and cards visible', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Pause animation' }).click();
+  expect(await page.$$eval('main h2 .word span, .stack .case > *', (els) => els.filter((e) => getComputedStyle(e).opacity !== '1').length)).toBe(0);
+});
+
+test('project cards tilt with the mouse and settle flat', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'needs a mouse');
+  await page.goto('/');
+  const panel = page.locator('.case .panel').first();
+  await panel.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' as ScrollBehavior }));
+  await expect(panel).toHaveCSS('opacity', '1');
+  await panel.hover({ position: { x: 20, y: 20 } });
+  await page.waitForTimeout(700); // still tilted once the spring has settled, even near the edge
+  const degrees = await panel.evaluate((e) => Math.abs(Math.asin(new DOMMatrix(getComputedStyle(e).transform).m13)) * 57.3);
+  expect(degrees).toBeGreaterThan(3);
+  await page.mouse.move(5, 5);
+  // Flat means no rotation. Motion keeps the perspective value, which has no effect on a flat card.
+  await expect(panel).toHaveCSS('transform', /^(none|matrix3d\(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, [-\d.]+, 0, 0, 0, 1\))$/);
+});
