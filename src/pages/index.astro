@@ -15,7 +15,7 @@ const checks = [...spec.matchAll(/^\s*test\('([^']+)'/gm)].map((m) => m[1]);
 const nav = [['about', 'About'], ['toolkit', 'Toolkit'], ['experience', 'Experience'], ['work', 'Work'], ['api', 'API testing'], ['contact', 'Contact']];
 const places = ['Sterling Wells', 'Brahmabyte', 'Heal Home Care', 'Freelancer Unit', 'SauceDemo project'];
 const strip = skills.flatMap((g) => g.items.map((i) => i.name));
-const title = `${me.name} | ${me.title}, Kathmandu`;
+const title = `${me.name} | ${me.title} & Test Automation, Kathmandu`;
 const description = 'QA Analyst in Kathmandu. Manual, regression and API testing, plus automation with Selenium, Playwright and Pytest.';
 const og = new URL('/og.png', Astro.site).href;
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -38,7 +38,12 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json" is:inline set:html={JSON.stringify({
       '@context': 'https://schema.org', '@type': 'Person', name: me.name, jobTitle: me.title,
-      url: Astro.site, email: me.email, sameAs: [me.github, me.linkedin], worksFor: { '@type': 'Organization', name: experience[0].company },
+      url: Astro.site, email: me.email, sameAs: [me.github, me.linkedin],
+      image: new URL('/avatar.webp', Astro.site), description,
+      address: { '@type': 'PostalAddress', addressLocality: 'Kathmandu', addressCountry: 'NP' },
+      worksFor: { '@type': 'Organization', name: experience[0].company, url: experience[0].url },
+      alumniOf: { '@type': 'CollegeOrUniversity', name: education[0].school },
+      knowsAbout: strip,
     })} />
     <script is:inline>
       try { if (!sessionStorage.getItem('loaded') && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('loading'); } catch (e) {}

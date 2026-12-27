@@ -94,6 +94,19 @@ test('CV downloads as a PDF', async ({ request }) => {
   expect((await res.body()).subarray(0, 5).toString()).toBe('%PDF-');
 });
 
+test('search engines get a sitemap and profile details', async ({ page, request }) => {
+  const robots = await (await request.get('/robots.txt')).text();
+  expect(robots).toContain('Sitemap: https://sonusharma.com.np/sitemap.xml');
+  const sitemap = await request.get('/sitemap.xml');
+  expect(sitemap.status()).toBe(200);
+  await page.goto('/');
+  const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
+  expect(await sitemap.text()).toContain(`<loc>${canonical}</loc>`);
+  const person = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+  expect(person.sameAs).toContain(me.linkedin);
+  expect((await request.get(new URL(person.image).pathname)).status()).toBe(200);
+});
+
 test('page is readable without JavaScript', async ({ browser }) => {
   const ctx = await browser.newContext({ javaScriptEnabled: false });
   const page = await ctx.newPage();
