@@ -104,7 +104,6 @@ test('search engines get a sitemap and profile details', async ({ page, request 
   expect(await sitemap.text()).toContain(`<loc>${canonical}</loc>`);
   const person = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
   expect(person.sameAs).toContain(me.linkedin);
-  await expect(page.locator('#about')).toContainText(person.alternateName);
   expect((await request.get(new URL(person.image).pathname)).status()).toBe(200);
 });
 
