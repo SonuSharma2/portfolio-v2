@@ -62,37 +62,7 @@ function bugHunt() {
   update();
 }
 
-// 3. Toolkit filter by workplace.
-function toolkit() {
-  const buttons = all<HTMLButtonElement>('[data-filter]'), items = all<HTMLElement>('.kit li');
-  const out = document.querySelector<HTMLElement>('#kit-count')!;
-  buttons.forEach((b) => b.addEventListener('click', () => {
-    const f = b.dataset.filter!;
-    buttons.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
-    let n = 0;
-    items.forEach((li) => { const hit = !f || li.dataset.used!.includes(f); li.classList.toggle('off', !hit); li.classList.toggle('hit', hit && !!f); if (hit) n++; });
-    out.textContent = f ? `${n} of ${items.length} skills: ${b.textContent}` : `${items.length} skills`;
-  }));
-  // One row is lit. The mouse picks it, or scrolling does on touch screens.
-  const rows = all<HTMLElement>('.kit .card');
-  const light = (row: Element) => rows.forEach((r) => r.classList.toggle('picked', r === row));
-  if (matchMedia('(hover: hover)').matches) rows.forEach((r) => { r.addEventListener('pointerenter', () => light(r)); r.addEventListener('focusin', () => light(r)); });
-  else { const mid = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && light(e.target)), { rootMargin: '-45% 0px -54% 0px' }); rows.forEach((r) => mid.observe(r)); }
-
-  // Pointing at a skill shows where it was used, under the skills.
-  all<HTMLElement>('.kit .card').forEach((card) => {
-    const line = card.querySelector<HTMLElement>('.where')!;
-    const show = (e: Event) => {
-      const b = (e.target as Element).closest<HTMLElement>('button[data-name]');
-      line.textContent = b ? `${b.dataset.name}: ${b.parentElement!.dataset.used}` : line.dataset.default!;
-      line.classList.toggle('one', !!b);
-    };
-    ['pointerover', 'focusin', 'click'].forEach((t) => card.addEventListener(t, show));
-    ['pointerleave', 'focusout'].forEach((t) => card.addEventListener(t, () => { line.textContent = line.dataset.default!; line.classList.remove('one'); }));
-  });
-}
-
-// 4. Checklists tick themselves off, and the nav shows where you are.
+// 3. Checklists tick themselves off, and the nav shows where you are.
 function scrolling() {
   const seen = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('seen'); seen.unobserve(e.target); } }), { threshold: 0.35 });
   all<HTMLElement>('.scope, .checks').forEach((l) => {
@@ -107,7 +77,7 @@ function scrolling() {
   all('main section[id]').forEach((s) => here.observe(s));
 }
 
-// 5. Project cards: spring in, sink back when the next card covers them, and tilt towards the cursor.
+// 4. Project cards: spring in, sink back when the next card covers them, and tilt towards the cursor.
 function cards() {
   const list = all<HTMLElement>('.stack .case');
   inView(list, (card) => {
@@ -138,7 +108,7 @@ function cards() {
   });
 }
 
-// 6. Section headings spring up letter by letter. Words stay whole so lines wrap normally.
+// 5. Section headings spring up letter by letter. Words stay whole so lines wrap normally.
 function headings() {
   all<HTMLElement>('main h2').forEach((h) => {
     const words = h.textContent!.trim().split(/\s+/).map((word) => {
@@ -155,7 +125,7 @@ function headings() {
   });
 }
 
-// 7. Main buttons lean towards the cursor.
+// 6. Main buttons lean towards the cursor.
 function magnets() {
   all<HTMLElement>('.btn').forEach((b) => {
     b.addEventListener('pointermove', (e) => {
@@ -167,7 +137,7 @@ function magnets() {
   });
 }
 
-// 8. Confetti of passed checks when every bug is caught.
+// 7. Confetti of passed checks when every bug is caught.
 function celebrate() {
   if (!moving()) return;
   for (let i = 0; i < 44; i++) {
@@ -184,7 +154,7 @@ function celebrate() {
   }
 }
 
-// 9. Reading highlight: words light up with scroll, then the marker sweeps key phrases.
+// 8. Reading highlight: words light up with scroll, then the marker sweeps key phrases.
 function reading() {
   const blocks = all<HTMLElement>('.lit').map((el) => ({ el, words: [...el.querySelectorAll<HTMLElement>('.w')], marks: [...el.querySelectorAll<HTMLElement>('mark')] }));
   let queued = false;
@@ -204,4 +174,4 @@ function reading() {
   update();
 }
 
-export function initPlay() { reading(); headings(); magnets(); letters(); bugHunt(); toolkit(); scrolling(); cards(); }
+export function initPlay() { reading(); headings(); magnets(); letters(); bugHunt(); scrolling(); cards(); }

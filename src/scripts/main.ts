@@ -3,6 +3,7 @@ import { runTest, suite } from './api-tests';
 import { startField } from './field';
 import { initInspect } from './inspect';
 import { runLoader } from './loader';
+import { initToolkit } from './toolkit';
 import { initPlay } from './play';
 import { startGraph } from './graph';
 
@@ -120,4 +121,5 @@ form.addEventListener('submit', async (e) => {
 
 initPlay();
 initInspect();
+initToolkit();
 runLoader();

@@ -13,7 +13,6 @@ import spec from '../../tests/site.spec.ts?raw';
 // The list of checks shown on the page is read from the real test file.
 const checks = [...spec.matchAll(/^\s*test\('([^']+)'/gm)].map((m) => m[1]);
 const nav = [['about', 'About'], ['toolkit', 'Toolkit'], ['experience', 'Experience'], ['work', 'Work'], ['api', 'API testing'], ['contact', 'Contact']];
-const places = ['Sterling Wells', 'Brahmabyte', 'Heal Home Care', 'Freelancer Unit', 'SauceDemo project'];
 const strip = skills.flatMap((g) => g.items.map((i) => i.name));
 const title = `${me.name} | ${me.title} in Kathmandu, Nepal`;
 const description = 'Sonu Sharma is a QA Analyst in Kathmandu, Nepal. Manual, regression and API testing, plus automation with Selenium, Playwright and Pytest.';
@@ -111,13 +110,6 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(
         <Bug where="Toolkit" delay={-7} />
         <h2>Test toolkit</h2>
         <p class="sub lit"><Lit text="What I test with, and where I used it." marks={['where I used it']} /></p>
-        <div class="filters">
-          <div role="group" aria-label="Show skills used at">
-            <button data-filter="" aria-pressed="true">All</button>
-            {places.map((p) => <button data-filter={p} aria-pressed="false">{p}</button>)}
-          </div>
-          <p id="kit-count" class="mono" role="status">{strip.length} skills</p>
-        </div>
         <Kit />
       </section>
 

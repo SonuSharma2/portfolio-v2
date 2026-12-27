@@ -1,27 +1,71 @@
 ---
-import { skills } from '../data/site';
-// One full-width row per skill group.
-const where = (g: (typeof skills)[number]) => [...new Set(g.items.flatMap((s) => s.usedAt?.split(', ') ?? []))].join(', ');
+import { skills, featured } from '../data/site';
+// Five featured tools, each with a small looping scene (scripts/toolkit.ts). The drawings below are the final frame,
+// so they still make sense without scripts or with animation paused.
+const all = skills.flatMap((g) => g.items);
+const cards = featured.map((f) => {
+  const s = all.find((x) => x.name === f.skill);
+  if (!s) throw new Error(`featured tool "${f.skill}" is not in skills`);
+  return { ...f, name: s.short ?? s.name, where: s.usedAt };
+});
+const rest = all.filter((s) => !featured.some((f) => f.skill === s.name));
 ---
 <div class="kit">
-  {skills.map((g, i) => (
-    <div class:list={['card', { picked: i === 0 }]}>
-      <div class="art" aria-hidden="true">
-        {i === 0 && <svg viewBox="0 0 160 100"><g class="rows">{[0, 1, 2].map((r) => <g style={`--r:${r}`}><rect x="10" y={10 + r * 30} width="20" height="20" rx="5" /><path class="tick" pathLength="1" d={`M14 ${20 + r * 30}l5 5 8-10`} /><path d={`M44 ${20 + r * 30}h${[96, 70, 84][r]}`} /></g>)}</g></svg>}
-        {i === 1 && <svg viewBox="0 0 160 100"><rect x="14" y="10" width="132" height="80" rx="8" /><path d="M14 28h132" /><rect class="press" x="84" y="58" width="44" height="18" rx="9" /><path d="M30 44h60M30 56h36" /><path class="cursor" d="M0 0l0 17 5-4 4 8 4-2-4-8h7z" /></svg>}
-        {i === 2 && <svg viewBox="0 0 160 100"><path d="M58 12v76M104 12v76" /><rect x="14" y="16" width="34" height="18" rx="4" /><rect x="14" y="68" width="34" height="18" rx="4" /><rect x="114" y="16" width="34" height="18" rx="4" /><rect class="ticket-move" x="14" y="42" width="34" height="18" rx="4" /></svg>}
-        {i === 3 && <svg viewBox="0 0 160 100"><circle cx="24" cy="50" r="14" /><rect x="120" y="32" width="30" height="36" rx="6" /><path d="M128 44h14M128 54h14M42 42h74M42 58h74" /><circle class="req-dot" cx="42" cy="42" r="4.500" /><circle class="res-dot" cx="116" cy="58" r="4.500" /></svg>}
-        {i === 4 && <svg viewBox="0 0 160 100">{[[14, 60], [30, 92], [30, 70], [14, 44]].map(([x, w], r) => <path class="line" pathLength="1" style={`--r:${r}`} d={`M${x} ${18 + r * 21}h${w}`} />)}</svg>}
+  {cards.map((c, i) => (
+    <article class:list={['tool', { lead: i === 0 }]}>
+      <div class="scene" data-scene={c.scene} aria-hidden="true">
+        {c.scene === 'browser' && (
+          <svg viewBox="0 0 420 290">
+            <rect class="win" x="4" y="4" width="412" height="282" rx="14" /><path class="rule" d="M4 38h412" />
+            <circle class="r" cx="24" cy="21" r="5" /><circle class="g" cx="41" cy="21" r="5" /><circle class="l" cx="58" cy="21" r="5" />
+            <rect class="field" x="110" y="66" width="200" height="38" rx="8" /><rect class="type" x="124" y="81" width="118" height="8" rx="4" />
+            <rect class="field" x="110" y="116" width="200" height="38" rx="8" /><g class="type">{[0, 1, 2, 3, 4, 5, 6].map((d) => <circle cx={128 + d * 14} cy="135" r="4" />)}</g>
+            <rect class="btn-shape l" x="110" y="168" width="200" height="40" rx="20" /><text class="dark" x="210" y="193">Log in</text>
+            <rect class="locator" x="102" y="160" width="216" height="56" rx="10" />
+            <g class="result"><rect class="l" x="135" y="232" width="150" height="34" rx="8" /><path class="tick" d="M152 249l5 5 10-11" /><text class="dark" x="222" y="254">Test passed</text></g>
+            <path class="cursor" d="M262 188l0 26 7-6 6 13 7-3-6-13 10-1z" />
+          </svg>
+        )}
+        {c.scene === 'cart' && (
+          <svg viewBox="0 0 320 170">
+            {[0, 1, 2].map((n) => <g class="item"><rect class="field" x={14 + n * 74} y="52" width="64" height="92" rx="9" /><path class="ink" d={['M34 88v-6a12 12 0 0 1 24 0v6M30 88h32v24h-32z', 'M106 78l-9 8 6 7 4-3v22h26v-22l4 3 6-7-9-8-8 0a6 6 0 0 1-12 0z', 'M180 78h28v18l-6 16h-6l-2-9-2 9h-6l-6-16z'][n]} /><g class="added"><rect class="l" x={22 + n * 74} y="122" width="48" height="14" rx="7" /><path class="tick thin" d={`M${41 + n * 74} 129l3 3 6-6`} /></g></g>)}
+            <path class="ink cart" d="M250 34h9l8 32h30l7-22h-40" /><circle class="ink" cx="272" cy="77" r="4" /><circle class="ink" cx="292" cy="77" r="4" />
+            {[0, 1, 2].map((n) => <circle class="l fly" cx={46 + n * 74} cy="98" r="8" />)}
+            <g class="tally"><circle class="r" cx="303" cy="28" r="13" />{[1, 2, 3].map((n) => <text class:list={['dark', 'num', { last: n === 3 }]} x="303" y="33">{n}</text>)}</g>
+          </svg>
+        )}
+        {c.scene === 'tests' && (
+          <svg viewBox="0 0 320 170">
+            <rect class="win" x="4" y="14" width="312" height="146" rx="12" />
+            <text class="light start" x="24" y="46"><tspan class="lt">$</tspan> pytest</text>
+            {[0, 1, 2].flatMap((r) => [...Array(12)].map((_, d) => <circle class="l dot" cx={30 + d * 23.500} cy={70 + r * 22} r="6" />))}
+            <text class="lt start done" x="24" y="146">all passed</text>
+          </svg>
+        )}
+        {c.scene === 'request' && (
+          <svg viewBox="0 0 320 170">
+            <rect class="field" x="10" y="30" width="118" height="110" rx="12" /><rect class="l" x="24" y="46" width="46" height="24" rx="6" /><text class="dark" x="47" y="63">GET</text>
+            <path class="soft" d="M26 90h84M26 106h60M26 122h72" />
+            <path class="rule dash" d="M128 72h112M128 104h112" />
+            <rect class="field server" x="240" y="36" width="68" height="98" rx="12" /><path class="soft" d="M254 60h40M254 85h40M254 110h40" /><circle class="l blink" cx="293" cy="60" r="4" />
+            <circle class="l ask" cx="128" cy="72" r="7" /><circle class="l reply" cx="240" cy="104" r="7" />
+            <g class="ok"><rect class="l" x="146" y="116" width="78" height="30" rx="8" /><text class="dark" x="185" y="136">200 OK</text></g>
+          </svg>
+        )}
+        {c.scene === 'board' && (
+          <svg viewBox="0 0 320 170">
+            {['New', 'Fixed', 'Verified'].map((t, n) => <><rect class="field" x={8 + n * 103} y="14" width="97" height="146" rx="10" /><text class="light" x={56 + n * 103} y="38">{t}</text></>)}
+            <rect class="ghost" x="18" y="106" width="77" height="42" rx="7" /><rect class="ghost" x="224" y="106" width="77" height="42" rx="7" />
+            <g class="ticket"><rect class="face l" x="224" y="52" width="77" height="46" rx="7" /><path class="lines" d="M234 66h34M234 78h24" /><path class="tick" d="M278 76l5 5 9-11" /></g>
+          </svg>
+        )}
       </div>
-      <h3>{g.group}</h3>
-      <ul>
-        {g.items.map((s) => (
-          <li data-used={s.usedAt ?? ''}>
-            {s.usedAt ? <button type="button" data-name={s.name}>{s.name}</button> : <span>{s.name}</span>}
-          </li>
-        ))}
-      </ul>
-      <p class="where" data-default={`Where: ${where(g)}`}>Where: {where(g)}</p>
-    </div>
+      <div class="about-tool">
+        <h3>{c.name}</h3>
+        <p>{c.line}</p>
+        {c.where && <p class="mono place">{c.where}</p>}
+      </div>
+    </article>
   ))}
 </div>
+<p class="also"><span>Also in the kit</span> {rest.map((s) => s.name).join(', ')}</p>

@@ -68,6 +68,15 @@ export const skills: { group: string; items: Skill[] }[] = [
   },
 ];
 
+// Toolkit cards, biggest first. `skill` must match a name above; `scene` picks the animation.
+export const featured = [
+  { skill: 'Playwright', scene: 'browser', line: 'I automated key business workflows in Chatboq, a SaaS chatbot platform. It also tests this site before every deploy.' },
+  { skill: 'Selenium (Python)', scene: 'cart', line: 'A full SauceDemo purchase, from login to checkout, with a page object for each screen.' },
+  { skill: 'Pytest', scene: 'tests', line: 'Runs my SauceDemo suite, including the logins that should fail.' },
+  { skill: 'Postman', scene: 'request', line: 'API requests and responses, checked while testing FigsFlow.' },
+  { skill: 'Azure Boards', scene: 'board', line: 'FigsFlow defects logged with steps, logs and screenshots, then verified once fixed.' },
+];
+
 export const experience = [
   {
     role: 'QA Analyst', company: 'Sterling Wells Services', type: 'Full-time',

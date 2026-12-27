@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { me, api, projects, skills } from '../src/data/site';
+import { me, api, featured, projects, skills } from '../src/data/site';
 import { suite } from '../src/scripts/api-tests';
 
 test('page loads with no console errors or failed requests', async ({ page }) => {
@@ -129,14 +129,15 @@ test('every bug on the page can be caught', async ({ page }) => {
   await expect(page.locator('#toast')).toContainText('All 5 bugs caught');
 });
 
-test('toolkit filter shows the right skills', async ({ page }) => {
+test('toolkit shows every skill once', async ({ page }) => {
   await page.goto('/');
-  const expected = skills.flatMap((g) => g.items).filter((s) => s.usedAt?.includes('Sterling Wells')).length;
-  await page.getByRole('button', { name: 'Sterling Wells', exact: true }).click();
-  await expect(page.locator('.kit li.hit')).toHaveCount(expected);
-  await expect(page.locator('#kit-count')).toContainText(`${expected} of`);
-  await page.getByRole('button', { name: 'Playwright', exact: true }).focus();
-  await expect(page.locator('.card:nth-child(2) .where')).toHaveText('Playwright: Brahmabyte, this site');
+  await expect(page.locator('.tool')).toHaveCount(featured.length);
+  for (const s of skills.flatMap((g) => g.items)) {
+    if (!featured.some((f) => f.skill === s.name)) { await expect(page.locator('.also')).toContainText(s.name); continue; }
+    const card = page.locator('.tool', { has: page.getByRole('heading', { name: s.short ?? s.name, exact: true }) });
+    await expect(card).toHaveCount(1);
+    await expect(card.locator('.place')).toHaveText(s.usedAt!);
+  }
 });
 
 test('inspect mode reports size and contrast', async ({ page, isMobile }) => {
@@ -167,15 +168,25 @@ test('text lights up as you scroll', async ({ page }) => {
   await expect(unlit).toHaveCount(0);
 });
 
-test('toolkit rows keep their size when highlighted', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'needs a mouse');
+test('toolkit cards appear on scroll, animate, and stop when paused', async ({ page }) => {
   await page.goto('/');
-  const heights = () => page.$$eval('.kit .card', (c) => c.map((x) => (x as HTMLElement).offsetHeight));
-  const before = await heights();
-  for (const name of ['ClickUp', 'Postman', 'Python']) {
-    await page.getByRole('button', { name, exact: true }).hover({ timeout: 5000 });
-    expect(await heights()).toEqual(before);
-  }
+  const faint = () => page.$$eval('.tool', (els) => els.filter((e) => getComputedStyle(e).opacity !== '1').length);
+  const frame = () => page.$$eval('.scene', (els) => els.map((e) => e.innerHTML).join());
+  expect(await faint()).toBe(featured.length);
+  for (const c of await page.locator('.tool').all()) await c.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' as ScrollBehavior }));
+  await expect.poll(faint).toBe(0);
+  const first = await frame();
+  await expect.poll(async () => (await frame()) !== first).toBe(true);
+  await page.locator('#motion').evaluate((b: HTMLElement) => b.click());
+  const frozen = await frame();
+  await page.waitForTimeout(500);
+  expect(await frame()).toBe(frozen);
+  await expect(page.locator('.scene .result')).toHaveCSS('opacity', '1');
+  const spills = await page.$$eval('.scene text', (els) => els.filter((e) => {
+    const t = e.getBoundingClientRect(), box = e.closest('.tool')!.getBoundingClientRect();
+    return t.left < box.left || t.right > box.right || t.top < box.top || t.bottom > box.bottom;
+  }).map((e) => e.textContent));
+  expect(spills).toEqual([]);
 });
 
 test('headings and project cards animate in and end up fully visible', async ({ page }) => {
