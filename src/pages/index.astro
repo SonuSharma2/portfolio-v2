@@ -15,6 +15,7 @@ const checks = [...spec.matchAll(/^\s*test\('([^']+)'/gm)].map((m) => m[1]);
 const nav = [['about', 'About'], ['toolkit', 'Toolkit'], ['experience', 'Experience'], ['work', 'Work'], ['api', 'API testing'], ['contact', 'Contact']];
 const places = ['Sterling Wells', 'Brahmabyte', 'Heal Home Care', 'Freelancer Unit', 'SauceDemo project'];
 const strip = skills.flatMap((g) => g.items.map((i) => i.name));
+const alias = 'Sonu Sharma Lucifer';
 const title = `${me.name} | ${me.title} & Test Automation, Kathmandu`;
 const description = 'QA Analyst in Kathmandu. Manual, regression and API testing, plus automation with Selenium, Playwright and Pytest.';
 const og = new URL('/og.png', Astro.site).href;
@@ -37,7 +38,7 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(
     <meta property="og:image" content={og} />
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json" is:inline set:html={JSON.stringify({
-      '@context': 'https://schema.org', '@type': 'Person', name: me.name, jobTitle: me.title,
+      '@context': 'https://schema.org', '@type': 'Person', name: me.name, alternateName: alias, jobTitle: me.title,
       url: Astro.site, email: me.email, sameAs: [me.github, me.linkedin],
       image: new URL('/avatar.webp', Astro.site), description,
       address: { '@type': 'PostalAddress', addressLocality: 'Kathmandu', addressCountry: 'NP' },
@@ -91,6 +92,7 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(
         <div>
           <h2>About</h2>
           <p class="lead lit"><Lit text={me.summary} marks={me.highlights} /></p>
+          <p class="sub">Also known online as {alias}.</p>
           <dl class="facts">
             <div><dt>Testing since</dt><dd>Nov 2023</dd></div>
             <div><dt>QA roles</dt><dd>3</dd></div>
