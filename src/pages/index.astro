@@ -38,7 +38,7 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json" is:inline set:html={JSON.stringify({
       '@context': 'https://schema.org', '@type': 'Person', name: me.name, jobTitle: me.title,
-      url: Astro.site, email: me.email, sameAs: [me.github, me.linkedin],
+      url: Astro.site, email: me.email, sameAs: [me.github, me.linkedin, me.instagram],
       image: new URL('/avatar.webp', Astro.site), description,
       address: { '@type': 'PostalAddress', addressLocality: 'Kathmandu', addressCountry: 'NP' },
       worksFor: { '@type': 'Organization', name: experience[0].company, url: experience[0].url },
@@ -203,6 +203,7 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(
             <li><a href={`tel:${me.phone.replace(/-/g, '')}`}>{me.phone}</a></li>
             <li><a href={me.github} target="_blank" rel="noopener">github.com/SonuSharma2</a></li>
             <li><a href={me.linkedin} target="_blank" rel="noopener">linkedin.com/in/sonu-sharmaa</a></li>
+            <li><a href={me.instagram} target="_blank" rel="noopener">instagram.com/____sonu01____</a></li>
           </ul>
         </div>
         <form id="contact-form" class="panel">

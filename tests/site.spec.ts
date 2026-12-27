@@ -103,7 +103,10 @@ test('search engines get a sitemap and profile details', async ({ page, request 
   const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
   expect(await sitemap.text()).toContain(`<loc>${canonical}</loc>`);
   const person = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
-  expect(person.sameAs).toContain(me.linkedin);
+  for (const link of [me.github, me.linkedin, me.instagram]) {
+    expect(person.sameAs).toContain(link);
+    await expect(page.locator(`#contact a[href="${link}"]`)).toHaveCount(1);
+  }
   expect((await request.get(new URL(person.image).pathname)).status()).toBe(200);
 });
 

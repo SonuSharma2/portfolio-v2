@@ -13,6 +13,7 @@ export const me = {
   availability: 'Open to QA & test automation roles',
   github: 'https://github.com/SonuSharma2',
   linkedin: 'https://www.linkedin.com/in/sonu-sharmaa/',
+  instagram: 'https://www.instagram.com/____sonu01____/',
   resume: '/Sonu_Sharma_CV.pdf',
 };
 
