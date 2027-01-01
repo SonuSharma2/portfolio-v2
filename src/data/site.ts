@@ -70,11 +70,11 @@ export const skills: { group: string; items: Skill[] }[] = [
 
 // Skills section: the Technical Skills block of the CV. Its Tools line is the Tools section below.
 export const technical = [
-  { group: 'Manual testing', items: ['Functional testing', 'Regression testing', 'UI testing', 'Exploratory testing', 'Test case design', 'Bug reporting', 'HTML', 'CSS'] },
+  { group: 'Manual testing', items: ['Functional testing', 'Regression testing', 'UI testing', 'Exploratory testing', 'Test case design', 'Bug reporting'] },
   { group: 'Automation', items: ['Selenium (Python)', 'Playwright', 'Pytest', 'Page Object Model'] },
   { group: 'API testing', items: ['Postman'] },
   { group: 'Performance testing', items: ['JMeter'] },
-  { group: 'Programming', items: ['Python', 'C'] },
+  { group: 'Programming and web', items: ['Python', 'C', 'HTML', 'CSS'] },
   { group: 'Database', items: ['MySQL (CRUD operations)'] },
   { group: 'Methodologies', items: ['SDLC', 'STLC', 'Agile (Scrum)'] },
 ];
