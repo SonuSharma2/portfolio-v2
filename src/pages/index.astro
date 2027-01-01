@@ -137,7 +137,7 @@ const og = new URL('/og.png', Astro.site).href;
               </div>
               <div class="job">
                 <h3>{e.role}</h3>
-                <p class="at"><a href={e.url} target="_blank" rel="noopener">{e.company}</a></p>
+                <p class="at">{e.url ? <a href={e.url} target="_blank" rel="noopener">{e.company}</a> : e.company}</p>
                 <ul>{e.highlights.map((h) => <li>{h}</li>)}</ul>
               </div>
             </li>

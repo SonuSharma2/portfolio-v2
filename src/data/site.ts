@@ -105,7 +105,7 @@ export const experience = [
   },
   {
     role: 'QA Intern', company: 'Brahmabyte Lab', type: 'Internship',
-    period: 'Mar 2026 – Jun 2026', current: false, url: 'https://brahmabytelab.com/',
+    period: 'Mar 2026 – Jun 2026', current: false, url: '', // their website is down
     highlights: [
       'Tested Chatboq, a SaaS chatbot platform, across inbox, tickets, visitors, clients, billing and AI modules',
       'Wrote and executed test cases for regression, functional, UI/UX and validation testing',
