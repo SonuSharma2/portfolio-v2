@@ -2,7 +2,7 @@
   --bg: #0a0a09; --bg2: #131311; --line: #2b2a26; --ink: #ece8dc; --muted: #a8a498; --faint: #858175;
   --lime: #c6f432; --red: #ff5a36; /* accents for text, lines and dots */
   --fill: #c6f432; --on: #0a0a09; /* lime surfaces and what sits on them, the same in both themes */
-  --ticket: var(--fill); --stub: var(--fill); /* the contact form: a large area, so softer on light */
+  --ticket: #b4c47c; --stub: #9db05c; /* the contact form: a large area, so softer than --fill in both themes */
   --wire: #4a483f; --dim: #85816f; --card: #1b1b18; --edge-card: #45443c; --glow: rgb(198 244 50 / .24); --num: #ff8a6e; --str: #d6d2c4; --desk: #0a0a09;
   --display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
   --mono: 'JetBrains Mono Variable', ui-monospace, monospace;
