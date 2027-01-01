@@ -279,3 +279,28 @@ test('project maps show everything that was tested', async ({ page }) => {
   const clipped = await page.$$eval('.map text', (els) => els.filter((e) => { const r = e.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth; }).map((e) => e.textContent));
   expect(clipped).toEqual([]);
 });
+
+test('the strap stays joined to the ID card while it is dragged and springs back', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'the card is dragged with a mouse');
+  await page.goto('/');
+  await expect(page.locator('#loader')).toHaveCount(0, { timeout: 4000 }); // it covers the page at first
+  const card = page.locator('#badge');
+  await card.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  // Distance between the strap's hanging end (130px down the strap) and the middle of the card's top edge.
+  const state = () => page.evaluate(() => {
+    const card = document.querySelector('#badge')!, at = new DOMMatrix(getComputedStyle(card).transform);
+    const strap = new DOMMatrix(getComputedStyle(card.parentElement!, '::before').transform).transformPoint({ x: 0, y: 130 });
+    return { moved: at.e, gap: Math.hypot(strap.x - at.e, strap.y - 130 - at.f) };
+  });
+  const box = (await card.boundingBox())!, x = box.x + box.width / 2, y = box.y + 60;
+  await page.mouse.move(x, y); await page.mouse.down();
+  for (const [dx, dy] of [[-200, 40], [150, 120], [-120, -150]]) {
+    await page.mouse.move(x + dx, y + dy, { steps: 3 });
+    const s = await state();
+    expect(s.moved).toBeCloseTo(dx * 0.6, 0);
+    expect(s.gap).toBeLessThan(1);
+  }
+  await page.mouse.up();
+  for (let i = 0; i < 5; i++) { expect((await state()).gap).toBeLessThan(1); await page.waitForTimeout(60); }
+  await expect.poll(async () => Math.abs((await state()).moved)).toBeLessThan(0.5);
+});

@@ -85,10 +85,16 @@ h1 { font-size: clamp(4.6rem, 11.5vw, 10.5rem); line-height: .86; letter-spacing
 .about { display: grid; grid-template-columns: 1fr 300px; gap: clamp(2rem, 7vw, 6rem); align-items: start; }
 .facts { display: flex; flex-wrap: wrap; gap: 1.2rem 3rem; margin-top: 2.5rem; }
 .facts dt { color: var(--faint); font-size: .9rem; } .facts dd { font-size: 1.5rem; font-weight: 600; }
-.lanyard { position: relative; padding-top: 70px; }
-.lanyard::before { content: ''; position: absolute; left: calc(50% - 8px); top: -60px; width: 16px; height: 150px; background: repeating-linear-gradient(135deg, var(--fill) 0 7px, #93b81f 7px 14px); mask-image: linear-gradient(transparent, #000 45%); }
-.badge { position: relative; transform-origin: 50% 0; padding: 1rem; border: 1px solid var(--edge-card); border-radius: 18px; background: var(--card); cursor: grab; user-select: none; transition: transform .7s cubic-bezier(.2, 1.7, .4, 1); }
-.badge.held { cursor: grabbing; transition: none; }
+/* How far the ID card is dragged, in pixels. The card and its strap both follow these numbers, so they stay joined. */
+@property --dx { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --dy { syntax: '<number>'; inherits: true; initial-value: 0; }
+.lanyard { position: relative; padding-top: 70px; transition: --dx .7s cubic-bezier(.2, 1.7, .4, 1), --dy .7s cubic-bezier(.2, 1.7, .4, 1); }
+.lanyard.held { transition: none; }
+.lanyard::before { content: ''; position: absolute; left: calc(50% - 8px); top: -60px; width: 16px; height: 150px; background: repeating-linear-gradient(135deg, var(--fill) 0 7px, #93b81f 7px 14px); mask-image: linear-gradient(transparent, #000 45%);
+  /* It hangs from a point 130px above the card, and turns and stretches to reach the card. */
+  transform-origin: 50% 0; transform: rotate(calc(-1 * atan2(var(--dx), 130 + var(--dy)))) scaleY(calc(hypot(var(--dx), 130 + var(--dy)) / 130)); }
+.badge { position: relative; transform-origin: 50% 0; padding: 1rem; border: 1px solid var(--edge-card); border-radius: 18px; background: var(--card); cursor: grab; user-select: none; transform: translate(calc(var(--dx) * 1px), calc(var(--dy) * 1px)) rotate(calc(var(--dx) * -.06deg)); }
+.held .badge { cursor: grabbing; }
 .slot { width: 54px; height: 9px; margin: 0 auto 1rem; border-radius: 9px; background: var(--bg); border: 1px solid var(--edge-card); }
 .badge img { display: block; width: 100%; height: auto; border-radius: 10px; margin-bottom: 1rem; }
 .badge strong { display: block; font-size: 1.35rem; } .badge span { color: var(--muted); }
@@ -97,7 +103,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5
 
 .lost { min-height: 100svh; display: grid; place-content: center; justify-items: start; gap: 1.4rem; }
 
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .badge { transition: none; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .lanyard { transition: none; } }
 
 ::placeholder { color: var(--faint); opacity: 1; }
 /* Interactions */

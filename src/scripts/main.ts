@@ -37,16 +37,16 @@ themeBtn.addEventListener('click', () => {
 });
 nameTheme();
 
-// ID card: drag it, it springs back.
-const card = $<HTMLElement>('#badge');
+// ID card: drag it, and it springs back. The styles move the card and its strap together.
+const card = $<HTMLElement>('#badge'), lanyard = card.parentElement!;
+const pull = (x: number, y: number) => { lanyard.style.setProperty('--dx', String(x)); lanyard.style.setProperty('--dy', String(y)); };
+const within = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
 let start: [number, number] | null = null;
-card.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') return; start = [e.clientX, e.clientY]; card.setPointerCapture(e.pointerId); card.classList.add('held'); });
+card.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') return; start = [e.clientX, e.clientY]; card.setPointerCapture(e.pointerId); lanyard.classList.add('held'); });
 card.addEventListener('pointermove', (e) => {
-  if (!start) return;
-  const x = (e.clientX - start[0]) * 0.6, y = (e.clientY - start[1]) * 0.35;
-  card.style.transform = `translate(${x}px, ${y}px) rotate(${-x * 0.06}deg)`;
+  if (start) pull(within((e.clientX - start[0]) * 0.6, -260, 260), within((e.clientY - start[1]) * 0.35, -70, 160));
 });
-const drop = () => { start = null; card.classList.remove('held'); card.style.transform = ''; };
+const drop = () => { start = null; lanyard.classList.remove('held'); pull(0, 0); };
 card.addEventListener('pointerup', drop);
 card.addEventListener('pointercancel', drop);
 
