@@ -1,15 +1,18 @@
 ---
 // What was tested, drawn as the same kind of map as the hero. Two groups, up to six items each.
 const { name, groups } = Astro.props as { name: string; groups: Record<string, string[]> };
-const W = 620, H = 460, root = [24, H / 2];
+// The drawing is only as tall as its items, so it leaves no blank edges.
+const row = 36, gap = 34, edge = 14;
+const counts = Object.values(groups).map((items) => items.length);
+const H = counts.reduce((a, n) => a + n * row, 0) + gap * (counts.length - 1), root = [24, H / 2];
 const branches = Object.entries(groups).map(([label, items], g) => {
-  const y = g ? 345 : 115;
-  return { label, y, labelY: g ? y + 38 : y - 24, items: items.map((text, i) => ({ text, y: y + (i - (items.length - 1) / 2) * 38 })) };
+  const y = counts.slice(0, g).reduce((a, n) => a + n * row + gap, 0) + (items.length * row) / 2;
+  return { label, y, labelY: g ? y + 38 : y - 24, items: items.map((text, i) => ({ text, y: y + (i - (items.length - 1) / 2) * row })) };
 });
 const curve = (x1: number, y1: number, x2: number, y2: number) => `M${x1} ${y1}C${(x1 + x2) / 2} ${y1} ${(x1 + x2) / 2} ${y2} ${x2} ${y2}`;
 const alt = `${name} test scope. ${branches.map((b) => `${b.label}: ${b.items.map((i) => i.text).join(', ')}`).join('. ')}.`;
 ---
-<svg class="map" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={alt}>
+<svg class="map" viewBox={`${24 - edge} 0 548 ${H}`} role="img" aria-label={alt}>
   {branches.map((b, g) => (
     <g>
       {['base', 'pulse'].map((c) => <path class={c} pathLength="100" style={`--d:${g * 1.3}s`} d={curve(root[0], root[1], 190, b.y)} />)}

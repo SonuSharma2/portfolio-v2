@@ -52,9 +52,9 @@
 .roots h3 { font-size: clamp(1.4rem, 2.2vw, 1.875rem); margin-bottom: 1.3rem; } .roots p { margin-top: 1rem; color: var(--muted); } .roots p + h3 { margin-top: 2.2rem; } .roots strong + strong { margin-top: .4rem; } .roots strong { display: block; color: var(--ink); font-weight: 600; }
 
 /* Work: each project shows what was tested. */
-.case { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 2rem clamp(2rem, 5vw, 4rem); align-items: center; margin-top: clamp(3rem, 7vw, 5.5rem); }
-.case + .case { margin-top: clamp(6rem, 12vw, 10rem); }
-.case:nth-of-type(2) .brief { order: 1; } .case:nth-of-type(2) { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+.case { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem clamp(2rem, 5vw, 4rem); align-items: center; margin-top: clamp(2rem, 4vw, 3rem); }
+.case + .case { margin-top: clamp(4rem, 6.5vw, 5.5rem); }
+.case:nth-of-type(2) .brief { order: 1; }
 .case h3 { font-size: clamp(2rem, 4vw, 3.5rem); letter-spacing: -.04em; line-height: 1; margin-left: -.04em; }
 .brief > div { margin-top: 1.6rem; } .brief p { max-width: 46ch; color: var(--muted); } .brief .mono { margin-block: 1.1rem 1.6rem; line-height: 1.8; }
 .map { display: block; width: 100%; height: auto; overflow: visible; font: 500 17px var(--mono); }
@@ -120,7 +120,7 @@ html:not([data-theme='light']) .cv-pages img { filter: invert(.9) hue-rotate(180
   .roots, .case, .case:nth-of-type(2), .play, .side li { grid-template-columns: minmax(0, 1fr); } .case:nth-of-type(2) .brief { order: 0; }
 }
 @media (max-width: 599px) {
-  .map { font-size: 21px; }
+  .map { font-size: 17.4px; }
   .send { grid-template-columns: 50px minmax(0, 1fr); } .send .btn { grid-column: 1 / -1; justify-self: start; margin-bottom: 1rem; } .wires { width: 50px; } .wires .base { vector-effect: non-scaling-stroke; } .wires .pulse { display: none; }
   .tool h3 span { display: block; }
   .ticket { grid-template-columns: minmax(0, 1fr); mask: none; } .stub { border-left: 0; border-top: 2px dashed var(--on); } .two { grid-template-columns: 1fr; }
