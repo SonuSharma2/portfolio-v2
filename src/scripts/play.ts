@@ -36,10 +36,24 @@ function letters() {
 
 // 2. Project maps light up, and the nav shows where you are.
 function scrolling() {
-  const seen = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('seen'); seen.unobserve(e.target); } }), { threshold: 0.25 });
-  all<HTMLElement>('.map').forEach((l) => {
-    l.querySelectorAll<HTMLElement | SVGElement>('.leaf').forEach((li, i) => li.style.setProperty('--i', String(i)));
-    seen.observe(l);
+  // A test dot visits every item in turn and lights it up, then starts over. CSS runs it only while the map is on screen and motion is on.
+  const live = new IntersectionObserver((es) => es.forEach((e) => {
+    e.target.classList.toggle('on-screen', e.isIntersecting);
+    if (e.isIntersecting) e.target.classList.add('seen');
+  }), { threshold: 0.25 });
+  all<HTMLElement>('.map').forEach((map) => {
+    const routes = [...map.querySelectorAll('.pulse')], leaves = [...map.querySelectorAll('.leaf')];
+    let at = 0;
+    routes[0].classList.add('go');
+    map.addEventListener('animationend', (e) => {
+      if (e.target !== routes[at]) return;
+      routes[at].classList.remove('go'); leaves[at].classList.add('hit');
+      at++;
+      if (at < routes.length) { routes[at].classList.add('go'); return; }
+      at = 0;
+      setTimeout(() => { leaves.forEach((l) => l.classList.remove('hit')); routes[0].classList.add('go'); }, 2200);
+    });
+    live.observe(map);
   });
   const links = all<HTMLAnchorElement>('.top nav a');
   const here = new IntersectionObserver((es) => es.forEach((e) => {

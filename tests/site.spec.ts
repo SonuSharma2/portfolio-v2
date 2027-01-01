@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { me, api, featured, moreTools, projects, sideProjects, technical } from '../src/data/site';
 import { createHash } from 'node:crypto';
 import cv from '../src/data/cv.json' with { type: 'json' };
-import { suite } from '../src/scripts/api-tests';
+import { rounds, tries } from '../src/data/rounds';
 
 test('page loads with no console errors or failed requests', async ({ page }) => {
   const problems: string[] = [];
@@ -19,8 +19,9 @@ for (const theme of ['dark', 'light']) test(`no accessibility violations in the 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
   await page.goto('/');
-  await page.getByRole('button', { name: 'Run all tests' }).click();
-  await expect(page.locator('.ends i.ok')).toHaveCount(5);
+  const wrong = page.locator('#game-lines button').nth(rounds[0].bug ? 0 : 1);
+  await wrong.click();
+  await page.locator('#game-lines button').nth(rounds[0].bug).click();
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
 });
@@ -80,20 +81,33 @@ test('API returns the same data the page shows', async ({ request }) => {
   }
 });
 
-test('API testing section passes every check', async ({ page }) => {
+test('bug game can be won, scored and replayed', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Run all tests' }).click();
-  const total = Object.values(suite).flat().length;
-  await expect(page.locator('#api-status')).toHaveText(`${total} of ${total} checks passed across 5 endpoints.`);
-  await expect(page.locator('.ends i.ok')).toHaveCount(5);
+  for (const [i, r] of rounds.entries()) {
+    await expect(page.locator('.task')).toHaveText(r.task);
+    if (r.bug < 0) await page.getByRole('button', { name: 'No bug here' }).click();
+    else await page.locator('#game-lines button').nth(r.bug).click();
+    await expect(page.locator('.verdict')).toContainText(r.why);
+    await expect(page.locator('.stages .won')).toHaveCount(i + 1);
+    await page.locator('#game-next').click();
+  }
+  await expect(page.locator('.task')).toHaveText(`You got ${rounds.length} of ${rounds.length} right.`);
+  await expect(page.getByRole('link', { name: 'Hire me instead' })).toBeVisible();
+  await page.getByRole('button', { name: 'Play again' }).click();
+  await expect(page.locator('.task')).toHaveText(rounds[0].task);
+  await expect(page.locator('.stages .won')).toHaveCount(0);
 });
 
-test('API testing section reports a failure when the API breaks', async ({ page }) => {
-  await page.route('**/api/v1/me.json', (r) => r.fulfill({ status: 500, body: 'broken' }));
+test('bug game ends after three wrong picks and works from the keyboard', async ({ page }) => {
   await page.goto('/');
-  await page.locator('[data-endpoint="me"]').click();
-  await expect(page.locator('#api-checks')).toContainText('Fail: Status is 200');
-  await expect(page.locator('[data-endpoint="me"]')).toContainText('Fail');
+  const lines = page.locator('#game-lines button');
+  for (let n = 0; n < tries; n++) { await lines.nth(n).focus(); await page.keyboard.press('Enter'); }
+  await expect(page.locator('.verdict')).toContainText('Out of tries.');
+  await expect(page.locator('#game-tries')).toHaveText('0 tries left');
+  await expect(lines.nth(rounds[0].bug)).toHaveClass(/caught/);
+  await expect(page.locator('#game-next')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.task')).toHaveText(`You got 0 of ${rounds.length} right.`);
 });
 
 test('contact form blocks bad input', async ({ page }) => {
@@ -235,6 +249,24 @@ test('pausing animation leaves everything visible', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Pause animation' }).click();
   expect(await page.$$eval('main h2 .word span', (els) => els.filter((e) => getComputedStyle(e).opacity !== '1').length)).toBe(0);
+});
+
+test('the dot on each project map touches every item', async ({ page }) => {
+  await page.goto('/');
+  const maps = page.locator('.map');
+  for (let n = 0; n < projects.length; n++) {
+    const map = maps.nth(n), total = Object.values(projects[n].coverage).flat().length;
+    await expect(map.locator('.pulse')).toHaveCount(total);
+    await map.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' as ScrollBehavior }));
+    await expect(map.locator('.hit')).toHaveCount(total, { timeout: 20_000 });
+    await expect(map).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)'); // no style borrowed from another part of the page
+  }
+  // Every route ends on its item.
+  const off = await page.$$eval('.map', (els) => els.flatMap((m) => [...m.querySelectorAll<SVGPathElement>('.pulse')].map((p, i) => {
+    const end = p.getPointAtLength(p.getTotalLength()), c = m.querySelectorAll('.leaf circle')[i];
+    return Math.hypot(end.x - Number(c.getAttribute('cx')), end.y - Number(c.getAttribute('cy')));
+  })).filter((d) => d > 1));
+  expect(off).toEqual([]);
 });
 
 test('project maps show everything that was tested', async ({ page }) => {

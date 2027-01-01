@@ -9,7 +9,7 @@ import Lit from '../components/Lit.astro';
 import Tools from '../components/Tools.astro';
 import ScopeMap from '../components/ScopeMap.astro';
 import cv from '../data/cv.json';
-import { suite } from '../scripts/api-tests';
+import Game from '../components/Game.astro';
 
 const nav = [['about', 'About'], ['tools', 'Tools'], ['skills', 'Skills'], ['experience', 'Experience'], ['work', 'Work'], ['projects', 'Projects'], ['api', 'API testing'], ['contact', 'Contact']];
 const strip = skills.flatMap((g) => g.items.map((i) => i.name));
@@ -192,24 +192,8 @@ const og = new URL('/og.png', Astro.site).href;
 
       <section id="api" class="wrap">
         <h2>API testing</h2>
-        <p class="sub lit"><Lit text="This site serves its content as JSON, so you can watch me test it. These checks run live in your browser." marks={['run live in your browser']} /></p>
-        <div class="play">
-          <div class="send">
-            <button id="api-all" class="btn primary">Run all tests</button>
-            <svg class="wires" viewBox="0 0 140 280" preserveAspectRatio="none" aria-hidden="true">
-              {Object.keys(suite).map((n, i) => ['base', 'pulse'].map((c) => <path class={c} data-line={n} pathLength="100" d={`M0 140C70 140 60 ${28 + i * 56} 140 ${28 + i * 56}`} />))}
-            </svg>
-            <div class="ends mono" role="group" aria-label="Test cases">
-              {Object.keys(suite).map((n, i) => <button data-endpoint={n} aria-pressed={i === 0 ? 'true' : 'false'}><span>/{n}</span><i></i></button>)}
-            </div>
-          </div>
-          <div class="res">
-            <p class="mono dim">GET <span id="api-url">/api/v1/{Object.keys(suite)[0]}.json</span></p>
-            <p id="api-status" role="status">Pick an endpoint, or run all tests.</p>
-            <ul id="api-checks"></ul>
-            <pre id="api-body" class="mono" tabindex="0" aria-label="Response body">No request sent yet.</pre>
-          </div>
-        </div>
+        <p class="sub">Find the bug. An app was asked to do something, and this is what its API sent back. Click the line that is wrong.</p>
+        <Game />
       </section>
 
       <section id="contact" class="wrap contact">

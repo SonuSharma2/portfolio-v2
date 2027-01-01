@@ -1,5 +1,5 @@
 import { me } from '../data/site';
-import { runTest, suite } from './api-tests';
+import { initGame } from './game';
 import { startField } from './field';
 import { createIntro } from './intro';
 import { runLoader } from './loader';
@@ -59,65 +59,7 @@ $<HTMLAnchorElement>('#cv-open').addEventListener('click', (e) => {
 $('#cv-close').addEventListener('click', () => cv.close());
 cv.addEventListener('click', (e) => { if (e.target === cv) cv.close(); }); // a click on the backdrop
 
-// API testing: real requests, real checks.
-const body = $<HTMLElement>('#api-body'), status = $<HTMLElement>('#api-status'), urlEl = $<HTMLElement>('#api-url'), list = $<HTMLElement>('#api-checks');
-const picks = [...document.querySelectorAll<HTMLButtonElement>('[data-endpoint]')];
-const runAll = $<HTMLButtonElement>('#api-all');
-let current = '';
-const colour = (json: string) => {
-  const frag = document.createDocumentFragment();
-  let i = 0;
-  for (const m of json.matchAll(/"(?:\\.|[^"\\])*"(\s*:)?|\b(?:true|false|null)\b|-?\d+(?:\.\d+)?/g)) {
-    frag.append(json.slice(i, m.index));
-    const s = document.createElement('span');
-    s.className = m[1] ? 'k' : m[0][0] === '"' ? 's' : 'n';
-    s.textContent = m[0]; frag.append(s); i = m.index + m[0].length;
-  }
-  frag.append(json.slice(i));
-  return frag;
-};
-const select = (name: string) => {
-  current = name;
-  urlEl.textContent = `/api/v1/${name}.json`;
-  picks.forEach((p) => p.setAttribute('aria-pressed', String(p.dataset.endpoint === name)));
-};
-const say = (text: string, cls = '') => { status.textContent = text; status.className = cls; };
-
-async function runOne(button: HTMLButtonElement) {
-  const name = button.dataset.endpoint!, mark = button.querySelector('i')!;
-  select(name); say('Running…');
-  const wire = document.querySelector<SVGElement>(`.pulse[data-line="${name}"]`)!;
-  wire.classList.remove('go'); void wire.getBoundingClientRect(); wire.classList.add('go');
-  try {
-    const r = await runTest(name);
-    const passed = r.checks.filter((c) => c.pass).length, good = passed === r.checks.length;
-    mark.textContent = good ? 'Pass' : 'Fail'; mark.className = good ? 'ok' : 'bad';
-    if (current === name) {
-      say(`${passed} of ${r.checks.length} checks passed. Status ${r.status} in ${r.ms} ms.`, good ? 'ok' : 'bad');
-      list.replaceChildren(...r.checks.map((c, i) => {
-        const li = document.createElement('li');
-        li.style.setProperty('--i', String(i));
-        li.className = c.pass ? 'ok' : 'bad';
-        li.textContent = `${c.pass ? 'Pass' : 'Fail'}: ${c.name}`;
-        return li;
-      }));
-      body.replaceChildren(r.body ? colour(r.body) : 'No JSON returned.');
-    }
-    return { passed, total: r.checks.length };
-  } catch {
-    mark.textContent = 'Error'; mark.className = 'bad';
-    if (current === name) { say('Request failed. Check your connection and run it again.', 'bad'); list.replaceChildren(); body.textContent = 'No response.'; }
-    return { passed: 0, total: suite[name].length };
-  }
-}
-picks.forEach((b) => b.addEventListener('click', () => runOne(b)));
-runAll.addEventListener('click', async () => {
-  runAll.disabled = true;
-  let passed = 0, total = 0;
-  for (const b of picks) { const r = await runOne(b); passed += r.passed; total += r.total; }
-  say(`${passed} of ${total} checks passed across ${picks.length} endpoints.`, passed === total ? 'ok' : 'bad');
-  runAll.disabled = false;
-});
+initGame();
 
 // Contact. Without a Web3Forms key this opens the visitor's email app, and says so.
 const form = $<HTMLFormElement>('#contact-form'), note = $<HTMLElement>('#form-note');
