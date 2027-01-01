@@ -25,7 +25,7 @@ setMotion(!reduced.matches);
 reduced.addEventListener('change', () => setMotion(!reduced.matches));
 motionBtn.addEventListener('click', () => setMotion(root.dataset.motion === 'off'));
 
-// Theme: dark unless the visitor picks light. The head script applies a saved choice before first paint.
+// Theme: light unless the visitor picks dark. The head script applies a saved choice before first paint.
 const themeBtn = $<HTMLButtonElement>('#theme');
 const nameTheme = () => themeBtn.setAttribute('aria-label', `Switch to ${root.dataset.theme === 'light' ? 'dark' : 'light'} theme`);
 themeBtn.addEventListener('click', () => {

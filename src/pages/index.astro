@@ -18,7 +18,7 @@ const description = 'Sonu Sharma is a QA Analyst in Kathmandu, Nepal. Manual, re
 const og = new URL('/og.png', Astro.site).href;
 ---
 <!doctype html>
-<html lang="en">
+<html data-theme="light" lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -26,7 +26,7 @@ const og = new URL('/og.png', Astro.site).href;
     <meta name="description" content={description} />
     <link rel="canonical" href={Astro.site} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta name="theme-color" content="#0a0a09" />
+    <meta name="theme-color" content="#f2f4ec" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={Astro.site} />
     <meta property="og:title" content={title} />
@@ -43,7 +43,7 @@ const og = new URL('/og.png', Astro.site).href;
       knowsAbout: strip,
     })} />
     <script is:inline>
-      try { if (localStorage.getItem('theme') === 'light') { document.documentElement.dataset.theme = 'light'; document.querySelector('meta[name=theme-color]').content = '#f2f4ec'; } } catch (e) {}
+      try { if (localStorage.getItem('theme') === 'dark') { delete document.documentElement.dataset.theme; document.querySelector('meta[name=theme-color]').content = '#0a0a09'; } } catch (e) {}
       try { if (!sessionStorage.getItem('loaded') && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('loading'); } catch (e) {}
     </script>
   </head>
@@ -59,7 +59,7 @@ const og = new URL('/og.png', Astro.site).href;
     <header class="top">
       <a class="logo" href="#hero"><b>✓</b> Sonu Sharma</a>
       <nav aria-label="Sections">{nav.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}</nav>
-      <button id="theme" type="button" aria-label="Switch to light theme">
+      <button id="theme" type="button" aria-label="Switch to dark theme">
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <g class="sun"><circle cx="12" cy="12" r="4.500" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400" /></g>
           <path class="moon" d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z" />

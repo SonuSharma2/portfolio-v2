@@ -28,13 +28,14 @@ for (const theme of ['dark', 'light']) test(`no accessibility violations in the 
 test('theme switch works and is remembered', async ({ page }) => {
   await page.goto('/');
   const html = page.locator('html'), dark = 'rgb(10, 10, 9)', light = 'rgb(242, 244, 236)';
+  await expect(page.locator('body')).toHaveCSS('background-color', light);
+  await page.getByRole('button', { name: 'Switch to dark theme' }).click();
+  await expect(page.locator('body')).toHaveCSS('background-color', dark);
+  await page.reload();
+  await expect(html).not.toHaveAttribute('data-theme');
   await expect(page.locator('body')).toHaveCSS('background-color', dark);
   await page.getByRole('button', { name: 'Switch to light theme' }).click();
   await expect(page.locator('body')).toHaveCSS('background-color', light);
-  await page.reload();
-  await expect(html).toHaveAttribute('data-theme', 'light');
-  await page.getByRole('button', { name: 'Switch to dark theme' }).click();
-  await expect(page.locator('body')).toHaveCSS('background-color', dark);
 });
 
 test('nothing scrolls sideways', async ({ page }) => {
