@@ -55,8 +55,8 @@
 .case { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem clamp(2rem, 5vw, 4rem); align-items: center; margin-top: clamp(2rem, 4vw, 3rem); }
 .case + .case { margin-top: clamp(4rem, 6.5vw, 5.5rem); }
 .case:nth-of-type(2) .brief { order: 1; }
-.case h3 { font-size: clamp(2rem, 4vw, 3.5rem); letter-spacing: -.04em; line-height: 1; margin-left: -.04em; }
-.brief > div { margin-top: 1.6rem; } .brief p { max-width: 46ch; color: var(--muted); } .brief .mono { margin-block: 1.1rem 1.6rem; line-height: 1.8; }
+.case h3 { font-size: clamp(1.6rem, 2.6vw, 2.25rem); } /* same level as job titles, clearly below the section heading */
+.brief > div { margin-top: 1rem; } .brief p { max-width: 46ch; color: var(--muted); } .brief .mono { margin-block: 1.1rem 1.6rem; line-height: 1.8; }
 .map { display: block; width: 100%; height: auto; overflow: visible; font: 500 17px var(--mono); }
 .map text { fill: var(--muted); } .map .group { fill: var(--ink); font-weight: 700; text-anchor: end; }
 .map :is(.hub, .leaf circle) { fill: var(--lime); } .map .halo { fill: color-mix(in srgb, var(--lime) 14%, transparent); stroke: color-mix(in srgb, var(--lime) 45%, transparent); } .map .core { fill: var(--ink); } .map .ring { fill: var(--bg); stroke: var(--dim); }
