@@ -251,13 +251,14 @@ test('pausing animation leaves everything visible', async ({ page }) => {
   expect(await page.$$eval('main h2 .word span', (els) => els.filter((e) => getComputedStyle(e).opacity !== '1').length)).toBe(0);
 });
 
-test('the dot on each project map touches every item', async ({ page }) => {
+test('a dot in each group of the project maps touches every item', async ({ page }) => {
   await page.goto('/');
   const maps = page.locator('.map');
   for (let n = 0; n < projects.length; n++) {
     const map = maps.nth(n), total = Object.values(projects[n].coverage).flat().length;
     await expect(map.locator('.pulse')).toHaveCount(total);
     await map.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' as ScrollBehavior }));
+    await expect(map.locator('.pulse.go')).toHaveCount(Object.keys(projects[n].coverage).length); // both groups at once
     await expect(map.locator('.hit')).toHaveCount(total, { timeout: 20_000 });
     await expect(map).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)'); // no style borrowed from another part of the page
   }

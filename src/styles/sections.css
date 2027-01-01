@@ -63,7 +63,7 @@
 /* Items wait in grey until the dot reaches them. With motion off they are all lit. */
 .map .leaf circle { transform-box: fill-box; transform-origin: center; transition: fill .25s; } .map.seen .leaf text { fill: var(--ink); }
 .js[data-motion='on'] .leaf:not(.hit) circle { fill: var(--dim); } [data-motion='on'] .hit circle { animation: touch .5s ease-out; }
-[data-motion='on'] .map.on-screen .pulse.go { animation: travel .85s linear; }
+[data-motion='on'] .map.on-screen .pulse.go { animation: travel var(--t) linear; }
 @keyframes travel { from { stroke-dashoffset: 2; opacity: 1; } to { stroke-dashoffset: -100; opacity: 1; } } @keyframes touch { 35% { scale: 2; } }
 
 /* Projects */

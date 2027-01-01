@@ -36,23 +36,23 @@ function letters() {
 
 // 2. Project maps light up, and the nav shows where you are.
 function scrolling() {
-  // A test dot visits every item in turn and lights it up, then starts over. CSS runs it only while the map is on screen and motion is on.
+  // One test dot per group, both moving at once. Each visits its items in turn and lights them up; when both are done they start over. CSS runs it only while the map is on screen and motion is on.
   const live = new IntersectionObserver((es) => es.forEach((e) => {
     e.target.classList.toggle('on-screen', e.isIntersecting);
     if (e.isIntersecting) e.target.classList.add('seen');
   }), { threshold: 0.25 });
   all<HTMLElement>('.map').forEach((map) => {
-    const routes = [...map.querySelectorAll('.pulse')], leaves = [...map.querySelectorAll('.leaf')];
-    let at = 0;
-    routes[0].classList.add('go');
+    const branches = [...map.querySelectorAll('.branch')];
+    const runs = [...map.querySelectorAll('.run')].map((run, i) => ({ routes: [...run.children], leaves: [...branches[i].querySelectorAll('.leaf')], at: 0 }));
+    const begin = () => runs.forEach((r) => { r.at = 0; r.leaves.forEach((l) => l.classList.remove('hit')); r.routes[0].classList.add('go'); });
     map.addEventListener('animationend', (e) => {
-      if (e.target !== routes[at]) return;
-      routes[at].classList.remove('go'); leaves[at].classList.add('hit');
-      at++;
-      if (at < routes.length) { routes[at].classList.add('go'); return; }
-      at = 0;
-      setTimeout(() => { leaves.forEach((l) => l.classList.remove('hit')); routes[0].classList.add('go'); }, 2200);
+      const r = runs.find((x) => x.routes[x.at] === e.target);
+      if (!r) return;
+      r.routes[r.at].classList.remove('go'); r.leaves[r.at].classList.add('hit'); r.at++;
+      if (r.at < r.routes.length) r.routes[r.at].classList.add('go');
+      else if (runs.every((x) => x.at === x.routes.length)) setTimeout(begin, 2200);
     });
+    begin();
     live.observe(map);
   });
   const links = all<HTMLAnchorElement>('.top nav a');

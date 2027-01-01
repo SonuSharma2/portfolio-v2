@@ -14,7 +14,7 @@ const alt = `${name} test scope. ${branches.map((b) => `${b.label}: ${b.items.ma
 ---
 <svg class="map" viewBox={`${24 - edge} 0 548 ${H}`} role="img" aria-label={alt}>
   {branches.map((b) => (
-    <g>
+    <g class="branch">
       <path class="base" d={curve(root[0], root[1], 190, b.y)} />
       {b.items.map((i) => <path class="base" d={curve(190, b.y, 350, i.y)} />)}
       <circle class="halo" cx="190" cy={b.y} r="13" /><circle class="hub" cx="190" cy={b.y} r="7" />
@@ -22,7 +22,11 @@ const alt = `${name} test scope. ${branches.map((b) => `${b.label}: ${b.items.ma
       {b.items.map((i) => <g class="leaf"><circle cx="350" cy={i.y} r="5" /><text x="368" y={i.y + 6}>{i.text}</text></g>)}
     </g>
   ))}
-  {/* The dot's route to each item, played one after another by scripts/play.ts. */}
-  {branches.flatMap((b) => b.items.map((i) => <path class="pulse" pathLength="100" d={curve(root[0], root[1], 190, b.y) + curve(190, b.y, 350, i.y).replace(/^M[^C]*/, '')} />))}
+  {/* One dot per group. Its routes to each item are played in turn by scripts/play.ts; a shorter group moves slower, so both finish together. */}
+  {branches.map((b) => (
+    <g class="run" style={`--t:${(0.85 * Math.max(...counts) / b.items.length).toFixed(3)}s`}>
+      {b.items.map((i) => <path class="pulse" pathLength="100" d={curve(root[0], root[1], 190, b.y) + curve(190, b.y, 350, i.y).replace(/^M[^C]*/, '')} />)}
+    </g>
+  ))}
   <circle class="ring" cx={root[0]} cy={root[1]} r="13" /><circle class="core" cx={root[0]} cy={root[1]} r="7" />
 </svg>
