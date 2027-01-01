@@ -1,3 +1,5 @@
+import { colours, onTheme } from './theme';
+
 // Page background: a dot grid that breathes, parts around the cursor and ripples on click.
 export function startField(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext('2d')!;
@@ -29,7 +31,7 @@ export function startField(canvas: HTMLCanvasElement) {
         }
         const wave = on ? (Math.sin(x * 0.007 + now / 1500) + Math.sin(y * 0.009 - now / 1900) + 2) / 4 : 0.4;
         const s = 1.3 + wave * 0.8 + lit * 1.9;
-        ctx.fillStyle = lit > 0.04 ? `rgba(198,244,50,${0.14 + lit * 0.75})` : `rgba(236,232,220,${0.05 + wave * 0.12})`;
+        ctx.fillStyle = lit > 0.04 ? `rgba(${colours.field},${0.14 + lit * colours.fieldStrength})` : `rgba(${colours.ink},${0.05 + wave * 0.12})`;
         ctx.fillRect(x + dx - s / 2, y + dy - s / 2, s, s);
       }
     }
@@ -46,6 +48,7 @@ export function startField(canvas: HTMLCanvasElement) {
   document.documentElement.addEventListener('pointerleave', () => { mouse.x = mouse.y = mouse.tx = mouse.ty = -9999; });
   addEventListener('pointerdown', (e) => { if (on) ripples = [...ripples.slice(-3), { x: e.clientX, y: e.clientY, t: performance.now() }]; });
   document.addEventListener('visibilitychange', () => sync(on && !document.hidden));
+  onTheme(() => { if (!on) draw(0); });
   size();
   return (want: boolean) => { on = want; ripples = []; if (!on) { mouse.x = mouse.y = mouse.tx = mouse.ty = -9999; } sync(on && !document.hidden); if (!on) draw(0); };
 }

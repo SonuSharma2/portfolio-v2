@@ -16,10 +16,6 @@ export const suite: Record<string, Check[]> = {
   experience: [...ok, ['Every job has a role, company and period', ({ json }) => every(json, ['role', 'company', 'period'])], ['Exactly one job is current', ({ json }) => Array.isArray(json) && json.filter((j: any) => j.current).length === 1]],
   projects: [...ok, ['Every project link uses HTTPS', ({ json }) => every(json, ['url']) && json.every((p: any) => p.url.startsWith('https://'))]],
   education: [...ok, ['Every entry has a degree, school and year', ({ json }) => every(json, ['degree', 'school', 'year'])]],
-  'salary-history': [
-    ['Status is 404', ({ res }) => res.status === 404],
-    ['No JSON data is returned', ({ json }) => json === null],
-  ],
 };
 
 export async function runTest(name: string): Promise<Result> {

@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { me, api, featured, projects, skills } from '../src/data/site';
+import { me, api, featured, moreTools, projects, sideProjects, technical } from '../src/data/site';
+import { createHash } from 'node:crypto';
+import cv from '../src/data/cv.json' with { type: 'json' };
 import { suite } from '../src/scripts/api-tests';
 
 test('page loads with no console errors or failed requests', async ({ page }) => {
@@ -13,11 +15,26 @@ test('page loads with no console errors or failed requests', async ({ page }) =>
   expect(problems).toEqual([]);
 });
 
-test('no accessibility violations', async ({ page }) => {
+for (const theme of ['dark', 'light']) test(`no accessibility violations in the ${theme} theme`, async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
   await page.goto('/');
+  await page.getByRole('button', { name: 'Run all tests' }).click();
+  await expect(page.locator('.ends i.ok')).toHaveCount(5);
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
+});
+
+test('theme switch works and is remembered', async ({ page }) => {
+  await page.goto('/');
+  const html = page.locator('html'), dark = 'rgb(10, 10, 9)', light = 'rgb(242, 244, 236)';
+  await expect(page.locator('body')).toHaveCSS('background-color', dark);
+  await page.getByRole('button', { name: 'Switch to light theme' }).click();
+  await expect(page.locator('body')).toHaveCSS('background-color', light);
+  await page.reload();
+  await expect(html).toHaveAttribute('data-theme', 'light');
+  await page.getByRole('button', { name: 'Switch to dark theme' }).click();
+  await expect(page.locator('body')).toHaveCSS('background-color', dark);
 });
 
 test('nothing scrolls sideways', async ({ page }) => {
@@ -66,8 +83,8 @@ test('API testing section passes every check', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Run all tests' }).click();
   const total = Object.values(suite).flat().length;
-  await expect(page.locator('#api-status')).toHaveText(`${total} of ${total} checks passed across 6 endpoints.`);
-  await expect(page.locator('.ends i.ok')).toHaveCount(6);
+  await expect(page.locator('#api-status')).toHaveText(`${total} of ${total} checks passed across 5 endpoints.`);
+  await expect(page.locator('.ends i.ok')).toHaveCount(5);
 });
 
 test('API testing section reports a failure when the API breaks', async ({ page }) => {
@@ -94,6 +111,26 @@ test('CV downloads as a PDF', async ({ request }) => {
   expect((await res.body()).subarray(0, 5).toString()).toBe('%PDF-');
 });
 
+test('CV opens as a preview and matches the PDF', async ({ page, request }) => {
+  const pdf = await (await request.get(me.resume)).body();
+  expect(createHash('sha256').update(pdf).digest('hex'), 'run python scripts/cv-preview.py').toBe(cv.sha256);
+  await page.goto('/');
+  await page.getByRole('link', { name: 'View CV' }).click();
+  const dialog = page.getByRole('dialog', { name: 'CV preview' });
+  await expect(dialog).toBeVisible();
+  const pages = dialog.getByRole('img');
+  await expect(pages).toHaveCount(cv.pages.length);
+  for (const p of await pages.all()) {
+    await p.scrollIntoViewIfNeeded();
+    await expect.poll(() => p.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
+  }
+  const download = page.waitForEvent('download');
+  await dialog.getByRole('link', { name: 'Download PDF' }).click();
+  expect((await download).suggestedFilename()).toBe('Sonu_Sharma_CV.pdf');
+  await dialog.getByRole('button', { name: 'Close' }).click();
+  await expect(dialog).toBeHidden();
+});
+
 test('search engines get a sitemap and profile details', async ({ page, request }) => {
   const robots = await (await request.get('/robots.txt')).text();
   expect(robots).toContain('Sitemap: https://sonusharma.com.np/sitemap.xml');
@@ -114,110 +151,97 @@ test('page is readable without JavaScript', async ({ browser }) => {
   const ctx = await browser.newContext({ javaScriptEnabled: false });
   const page = await ctx.newPage();
   await page.goto('http://localhost:4329/');
-  for (const p of projects) await expect(page.getByRole('heading', { name: p.title, exact: true })).toBeVisible();
+  for (const p of [...projects, ...sideProjects]) await expect(page.getByRole('heading', { name: p.title, exact: true })).toBeVisible();
   await ctx.close();
 });
 
-test('every bug on the page can be caught', async ({ page }) => {
+test('every tool and skill is listed once in its section', async ({ page }) => {
   await page.goto('/');
-  const counter = page.locator('#hunt');
-  for (let i = 1; i <= 5; i++) {
-    await counter.click();
-    await page.keyboard.press('Enter');
-    await expect(counter).toContainText(`${i}/5`);
-  }
-  await expect(page.locator('#toast')).toContainText('All 5 bugs caught');
-});
-
-test('toolkit shows every skill once', async ({ page }) => {
-  await page.goto('/');
-  await expect(page.locator('.tool')).toHaveCount(featured.length);
-  for (const s of skills.flatMap((g) => g.items)) {
-    if (!featured.some((f) => f.skill === s.name)) { await expect(page.locator('.also')).toContainText(s.name); continue; }
-    const card = page.locator('.tool', { has: page.getByRole('heading', { name: s.short ?? s.name, exact: true }) });
-    await expect(card).toHaveCount(1);
-    await expect(card.locator('.place')).toHaveText(s.usedAt!);
-  }
-});
-
-test('inspect mode reports size and contrast', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'needs a mouse');
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Inspect' }).click();
-  await page.getByRole('link', { name: 'See my work' }).hover();
-  await expect(page.locator('#probe')).toContainText(/a .* px text|a .*contrast \d+\.\d:1 pass/);
-  await page.keyboard.press('Escape');
-  await expect(page.locator('#probe')).toBeHidden();
+  for (const t of [...featured, ...moreTools]) await expect(page.locator('#tools li').filter({ hasText: t.name })).toHaveCount(1);
+  await expect(page.locator('#skills h3')).toHaveText(technical.map((g) => g.group));
+  await expect(page.locator('#skills li')).toHaveText(technical.flatMap((g) => g.items));
 });
 
 test('loading screen finishes, and shows once per visit', async ({ page }) => {
   await page.goto('/');
   const loader = page.locator('#loader');
   await expect(loader).toBeVisible();
-  await expect(loader.locator('li.pass')).toHaveCount(4);
+  await expect(loader.locator('li.pass')).toHaveCount(3);
   await expect(loader).toHaveCount(0, { timeout: 4000 });
   await page.reload();
   await expect(loader).toBeHidden();
+});
+
+test('hero intro plays, then leaves everything in place', async ({ page }) => {
+  // Watch from the start: on a slow machine the intro can be over before goto returns.
+  await page.addInitScript(() => new MutationObserver(() => {
+    const first = document.querySelector('.hero h1 .ch');
+    if (first && getComputedStyle(first).opacity !== '1') (window as any).introRan = true;
+  }).observe(document, { subtree: true, attributes: true }));
+  await page.goto('/');
+  const parts = page.locator('.hero h1 .ch, .hero .stop, .hero .role, .hero .tag, .hero .actions, .hero-foot');
+  const states = () => parts.evaluateAll((els) => els.filter((e) => getComputedStyle(e).opacity !== '1' || (e as HTMLElement).style.transform).length);
+  await expect.poll(() => page.evaluate(() => (window as any).introRan)).toBe(true);
+  await expect(page.locator('html')).not.toHaveClass(/intro/);
+  expect(await states()).toBe(0);
+});
+
+test('pausing animation finishes the hero intro', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Pause animation' }).click();
+  await expect(page.locator('html')).not.toHaveClass(/intro/, { timeout: 300 });
+  await expect(page.locator('.hero h1 .ch').first()).toHaveCSS('opacity', '1');
 });
 
 test('text lights up as you scroll', async ({ page }) => {
   await page.goto('/');
   const unlit = page.locator('#about .lead .w:not(.on)');
   expect(await unlit.count()).toBeGreaterThan(20);
-  await page.locator('#toolkit h2').evaluate((e) => e.scrollIntoView({ behavior: 'instant' as ScrollBehavior }));
+  await page.locator('#tools h2').evaluate((e) => e.scrollIntoView({ behavior: 'instant' as ScrollBehavior }));
   await expect(unlit).toHaveCount(0);
 });
 
-test('toolkit cards appear on scroll, animate, and stop when paused', async ({ page }) => {
+test('every tool logo loads and fits the screen', async ({ page }) => {
   await page.goto('/');
-  const faint = () => page.$$eval('.tool', (els) => els.filter((e) => getComputedStyle(e).opacity !== '1').length);
-  const frame = () => page.$$eval('.scene', (els) => els.map((e) => e.innerHTML).join());
-  expect(await faint()).toBe(featured.length);
-  for (const c of await page.locator('.tool').all()) await c.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' as ScrollBehavior }));
-  await expect.poll(faint).toBe(0);
-  const first = await frame();
-  await expect.poll(async () => (await frame()) !== first).toBe(true);
-  await page.locator('#motion').evaluate((b: HTMLElement) => b.click());
-  const frozen = await frame();
-  await page.waitForTimeout(500);
-  expect(await frame()).toBe(frozen);
-  await expect(page.locator('.scene .result')).toHaveCSS('opacity', '1');
-  const spills = await page.$$eval('.scene text', (els) => els.filter((e) => {
-    const t = e.getBoundingClientRect(), box = e.closest('.tool')!.getBoundingClientRect();
-    return t.left < box.left || t.right > box.right || t.top < box.top || t.bottom > box.bottom;
-  }).map((e) => e.textContent));
+  const logos = page.locator('#tools img');
+  await expect(logos).toHaveCount(featured.length + moreTools.length);
+  await expect.poll(() => logos.evaluateAll((els) => els.filter((e) => !(e as HTMLImageElement).naturalWidth).length)).toBe(0);
+  const spills = await page.$$eval('#tools li', (els) => els.filter((e) => { const r = e.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth || e.scrollWidth > e.clientWidth + 1; }).map((e) => e.textContent));
   expect(spills).toEqual([]);
 });
 
-test('headings and project cards animate in and end up fully visible', async ({ page }) => {
+test('zooming far out leaves no big gaps', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'desktop zoom');
+  await page.setViewportSize({ width: 6000, height: 3000 });
   await page.goto('/');
-  const hidden = page.locator('#work h2 .word span').first();
-  await expect(hidden).toHaveCSS('opacity', '0');
-  for (const el of await page.locator('main h2, .stack .case').all()) {
+  const box = (sel: string) => page.locator(sel).first().evaluate((e) => { const r = e.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, right: r.right }; });
+  expect((await box('.tools h3')).top - (await box('#tools h2')).bottom).toBeLessThan(400);
+  expect((await box('.strip div')).right).toBeGreaterThan(6000);
+});
+
+test('headings animate in and end up fully visible', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#work h2 .word span').first()).toHaveCSS('opacity', '0');
+  for (const el of await page.locator('main h2').all()) {
     await el.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' as ScrollBehavior }));
     await expect(el).toHaveClass(/\bin\b/);
   }
-  const faint = () => page.$$eval('main h2 .word span, .stack .case > *', (els) => els.filter((e) => getComputedStyle(e).opacity !== '1').length);
+  const faint = () => page.$$eval('main h2 .word span', (els) => els.filter((e) => getComputedStyle(e).opacity !== '1').length);
   await expect.poll(faint).toBe(0);
 });
 
-test('pausing animation leaves headings and cards visible', async ({ page }) => {
+test('pausing animation leaves everything visible', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Pause animation' }).click();
-  expect(await page.$$eval('main h2 .word span, .stack .case > *', (els) => els.filter((e) => getComputedStyle(e).opacity !== '1').length)).toBe(0);
+  expect(await page.$$eval('main h2 .word span', (els) => els.filter((e) => getComputedStyle(e).opacity !== '1').length)).toBe(0);
 });
 
-test('project cards tilt with the mouse and settle flat', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'needs a mouse');
+test('project maps show everything that was tested', async ({ page }) => {
   await page.goto('/');
-  const panel = page.locator('.case .panel').first();
-  await panel.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' as ScrollBehavior }));
-  await expect(panel).toHaveCSS('opacity', '1');
-  await panel.hover({ position: { x: 20, y: 20 } });
-  await page.waitForTimeout(700); // still tilted once the spring has settled, even near the edge
-  const degrees = await panel.evaluate((e) => Math.abs(Math.asin(new DOMMatrix(getComputedStyle(e).transform).m13)) * 57.3);
-  expect(degrees).toBeGreaterThan(3);
-  await page.mouse.move(5, 5);
-  // Flat means no rotation. Motion keeps the perspective value, which has no effect on a flat card.
-  await expect(panel).toHaveCSS('transform', /^(none|matrix3d\(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, [-\d.]+, 0, 0, 0, 1\))$/);
+  for (const p of projects) {
+    const project = page.locator('.case', { has: page.getByRole('heading', { name: p.title, exact: true }) });
+    for (const item of Object.values(p.coverage).flat()) await expect(project.getByText(item, { exact: true })).toBeVisible();
+  }
+  const clipped = await page.$$eval('.map text', (els) => els.filter((e) => { const r = e.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth; }).map((e) => e.textContent));
+  expect(clipped).toEqual([]);
 });

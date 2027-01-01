@@ -1,9 +1,8 @@
 import { me } from '../data/site';
 import { runTest, suite } from './api-tests';
 import { startField } from './field';
-import { initInspect } from './inspect';
+import { createIntro } from './intro';
 import { runLoader } from './loader';
-import { initToolkit } from './toolkit';
 import { initPlay } from './play';
 import { startGraph } from './graph';
 
@@ -26,6 +25,18 @@ setMotion(!reduced.matches);
 reduced.addEventListener('change', () => setMotion(!reduced.matches));
 motionBtn.addEventListener('click', () => setMotion(root.dataset.motion === 'off'));
 
+// Theme: dark unless the visitor picks light. The head script applies a saved choice before first paint.
+const themeBtn = $<HTMLButtonElement>('#theme');
+const nameTheme = () => themeBtn.setAttribute('aria-label', `Switch to ${root.dataset.theme === 'light' ? 'dark' : 'light'} theme`);
+themeBtn.addEventListener('click', () => {
+  const light = root.dataset.theme !== 'light';
+  if (light) root.dataset.theme = 'light'; else delete root.dataset.theme;
+  $<HTMLMetaElement>('meta[name="theme-color"]').content = light ? '#f2f4ec' : '#0a0a09';
+  try { localStorage.setItem('theme', light ? 'light' : 'dark'); } catch { /* storage blocked: lasts for this visit */ }
+  nameTheme();
+});
+nameTheme();
+
 // ID card: drag it, it springs back.
 const card = $<HTMLElement>('#badge');
 let start: [number, number] | null = null;
@@ -38,6 +49,15 @@ card.addEventListener('pointermove', (e) => {
 const drop = () => { start = null; card.classList.remove('held'); card.style.transform = ''; };
 card.addEventListener('pointerup', drop);
 card.addEventListener('pointercancel', drop);
+
+// CV: preview it here. Without scripts, or with Ctrl-click, the link opens the PDF itself.
+const cv = $<HTMLDialogElement>('#cv');
+$<HTMLAnchorElement>('#cv-open').addEventListener('click', (e) => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault(); cv.showModal(); cv.querySelector('.cv-pages')!.scrollTop = 0;
+});
+$('#cv-close').addEventListener('click', () => cv.close());
+cv.addEventListener('click', (e) => { if (e.target === cv) cv.close(); }); // a click on the backdrop
 
 // API testing: real requests, real checks.
 const body = $<HTMLElement>('#api-body'), status = $<HTMLElement>('#api-status'), urlEl = $<HTMLElement>('#api-url'), list = $<HTMLElement>('#api-checks');
@@ -66,6 +86,8 @@ const say = (text: string, cls = '') => { status.textContent = text; status.clas
 async function runOne(button: HTMLButtonElement) {
   const name = button.dataset.endpoint!, mark = button.querySelector('i')!;
   select(name); say('Running…');
+  const wire = document.querySelector<SVGElement>(`.pulse[data-line="${name}"]`)!;
+  wire.classList.remove('go'); void wire.getBoundingClientRect(); wire.classList.add('go');
   try {
     const r = await runTest(name);
     const passed = r.checks.filter((c) => c.pass).length, good = passed === r.checks.length;
@@ -79,7 +101,7 @@ async function runOne(button: HTMLButtonElement) {
         li.textContent = `${c.pass ? 'Pass' : 'Fail'}: ${c.name}`;
         return li;
       }));
-      body.replaceChildren(r.body ? colour(r.body) : 'No JSON returned, as expected for a page that should not exist.');
+      body.replaceChildren(r.body ? colour(r.body) : 'No JSON returned.');
     }
     return { passed, total: r.checks.length };
   } catch {
@@ -120,6 +142,6 @@ form.addEventListener('submit', async (e) => {
 });
 
 initPlay();
-initInspect();
-initToolkit();
-runLoader();
+const intro = createIntro(); // after initPlay, which splits the name into letters
+new MutationObserver(() => { if (root.dataset.motion === 'off') intro.finish(); }).observe(root, { attributeFilter: ['data-motion'] });
+runLoader(intro.play);

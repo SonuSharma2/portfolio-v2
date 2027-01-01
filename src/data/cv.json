@@ -1,0 +1,15 @@
+{
+  "sha256": "700ba026cdba137e88a6638e4793ed15f88b1753dc4dd24060cf38792673c468",
+  "pages": [
+    {
+      "src": "/cv-page-1.webp",
+      "width": 1445,
+      "height": 1870
+    },
+    {
+      "src": "/cv-page-2.webp",
+      "width": 1445,
+      "height": 1870
+    }
+  ]
+}

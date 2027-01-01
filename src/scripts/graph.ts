@@ -1,4 +1,5 @@
 import { skills } from '../data/site';
+import { colours, onTheme } from './theme';
 
 // Hero background: a skill map under continuous test. Probes travel from the
 // centre to a skill. Some find a bug (red), which is then retested and closed.
@@ -6,7 +7,6 @@ import { skills } from '../data/site';
 interface Node { label: string; x: number; y: number; hx: number; hy: number; vx: number; vy: number; kind: 0 | 1 | 2; side: number; parent?: Node; bugUntil: number; flash: number }
 interface Probe { path: Node[]; t: number; retest: boolean }
 
-const INK = '236,232,220', LIME = '198,244,50', RED = '255,90,54';
 
 export function startGraph(canvas: HTMLCanvasElement, onStats: (checks: number, bugs: number) => void) {
   const ctx = canvas.getContext('2d')!;
@@ -105,22 +105,22 @@ export function startGraph(canvas: HTMLCanvasElement, onStats: (checks: number, 
     for (const n of nodes) {
       if (!n.parent) continue;
       const m = bend(n.parent, n);
-      ctx.strokeStyle = n.bugUntil ? `rgba(${RED},.55)` : `rgba(${INK},${n.kind === 1 ? 0.24 : 0.15})`;
+      ctx.strokeStyle = n.bugUntil ? `rgba(${colours.red},.55)` : `rgba(${colours.ink},${n.kind === 1 ? 0.24 : 0.15})`;
       ctx.beginPath(); ctx.moveTo(n.parent.x, n.parent.y); ctx.quadraticCurveTo(m.x, m.y, n.x, n.y); ctx.stroke();
     }
     for (const p of probes) {
       const s = Math.min(1, Math.floor(p.t)), a = p.path[s], b = p.path[s + 1], t = p.t - s, m = bend(a, b), u = 1 - t;
-      dot(u * u * a.x + 2 * u * t * m.x + t * t * b.x, u * u * a.y + 2 * u * t * m.y + t * t * b.y, 2.2, LIME, 1, 10);
+      dot(u * u * a.x + 2 * u * t * m.x + t * t * b.x, u * u * a.y + 2 * u * t * m.y + t * t * b.y, 2.2, colours.lime, 1, 10);
     }
     for (const n of nodes) {
       const age = now - n.flash, lit = n.flash && age < 600 ? 1 - age / 600 : 0;
-      const bug = n.bugUntil > 0, color = bug ? RED : n.kind === 1 || lit ? LIME : INK;
+      const bug = n.bugUntil > 0, color = bug ? colours.red : n.kind === 1 || lit ? colours.lime : colours.ink;
       if (bug || lit) { ctx.strokeStyle = `rgba(${color},${bug ? 0.8 : lit * 0.7})`; ctx.beginPath(); ctx.arc(n.x, n.y, bug ? 8 : 4 + (1 - lit) * 10, 0, 7); ctx.stroke(); }
       if (n.kind < 2) { ctx.strokeStyle = `rgba(${color},.3)`; ctx.beginPath(); ctx.arc(n.x, n.y, 10, 0, 7); ctx.stroke(); }
       dot(n.x, n.y, n.kind === 2 ? (n === hover ? 4.5 : 2.8) : 5, color, n.kind === 2 && !bug && !lit ? 0.65 : 1, n.kind === 1 ? 12 : 0);
       const small = n.kind === 2;
       ctx.font = `${small ? 400 : 650} ${compact ? 10 : small ? 11.5 : 12}px "JetBrains Mono Variable", monospace`;
-      ctx.fillStyle = `rgba(${bug ? RED : INK},${small && !bug && n !== hover ? 0.62 : 1})`;
+      ctx.fillStyle = `rgba(${bug ? colours.red : colours.ink},${small && !bug && n !== hover ? 0.62 : 1})`;
       if (small) { ctx.textAlign = n.side > 0 ? 'left' : 'right'; ctx.fillText(bug ? `${n.label} ✕` : n.label, n.x + n.side * 12, n.y + 4); }
       else { ctx.textAlign = 'center'; ctx.fillText(n.label, n.x, n.y + (n.kind === 1 && n.hy < core.hy ? -18 : 26)); }
     }
@@ -172,5 +172,6 @@ export function startGraph(canvas: HTMLCanvasElement, onStats: (checks: number, 
   new ResizeObserver(place).observe(canvas);
   document.fonts.ready.then(() => { if (!running && placed) draw(performance.now()); });
 
+  onTheme(() => { if (!running) draw(performance.now()); });
   return (on: boolean) => { allowed = on; if (!on && placed) { settle(); probes = []; for (const l of leaves) l.bugUntil = 0; } sync(); if (!on && placed) draw(performance.now()); };
 }

@@ -1,0 +1,16 @@
+---
+import { featured, moreTools } from '../data/site';
+// Every tool at a glance: five main ones with what they are used for, then the rest. Logos live in public/logos.
+---
+<ul class="tools">
+  {featured.map((t) => (
+    <li>
+      <img src={`/logos/${t.logo}.svg`} alt="" width="76" height="76" />
+      <div><h3>{t.name}</h3><p>{t.line}</p><p class="place">{t.where}</p></div>
+    </li>
+  ))}
+</ul>
+<h3 class="also">Also use</h3>
+<ul class="more-tools">
+  {moreTools.map((t) => <li><img src={`/logos/${t.logo}.svg`} alt="" />{t.name}</li>)}
+</ul>

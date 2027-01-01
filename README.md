@@ -10,7 +10,7 @@ Static site built with Astro. No UI framework; the animations and API tests are 
 
 ## Editing
 All content is in `src/data/site.ts`. The page and `/api/v1/*.json` read from it.
-The CV is `public/Sonu_Sharma_CV.pdf`. Edit `cv/Sonu_Sharma_CV.docx` in Word and save it as PDF over that file. The list of checks on the page comes from `tests/site.spec.ts`.
+The CV is `public/Sonu_Sharma_CV.pdf`. Edit `cv/Sonu_Sharma_CV.docx` in Word and save it as PDF over that file, then run `pip install pymupdf pillow` once and `python scripts/cv-preview.py` to refresh the on-page preview.
 
 ## Contact form
 By default it opens the visitor's email app. To receive messages directly, get a free key from web3forms.com

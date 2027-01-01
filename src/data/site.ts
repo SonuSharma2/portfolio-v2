@@ -19,7 +19,7 @@ export const me = {
 
 export interface Skill { name: string; short?: string; usedAt?: string }
 
-// usedAt says where the skill was used. Leave it out rather than guess.
+// The hero map, the strip and the JSON API. usedAt says where the skill was used. Leave it out rather than guess.
 export const skills: { group: string; items: Skill[] }[] = [
   {
     group: 'Testing',
@@ -68,13 +68,28 @@ export const skills: { group: string; items: Skill[] }[] = [
   },
 ];
 
-// Toolkit cards, biggest first. `skill` must match a name above; `scene` picks the animation.
+// Skills section: the Technical Skills block of the CV. Its Tools line is the Tools section below.
+export const technical = [
+  { group: 'Manual testing', items: ['Functional testing', 'Regression testing', 'UI testing', 'Exploratory testing', 'Test case design', 'Bug reporting', 'HTML', 'CSS'] },
+  { group: 'Automation', items: ['Selenium (Python)', 'Playwright', 'Pytest', 'Page Object Model'] },
+  { group: 'API testing', items: ['Postman'] },
+  { group: 'Performance testing', items: ['JMeter'] },
+  { group: 'Programming', items: ['Python', 'C'] },
+  { group: 'Database', items: ['MySQL (CRUD operations)'] },
+  { group: 'Methodologies', items: ['SDLC', 'STLC', 'Agile (Scrum)'] },
+];
+
+// Tools section: five main tools, then the rest. `logo` is a file in public/logos.
 export const featured = [
-  { skill: 'Playwright', scene: 'browser', line: 'I automated key business workflows in Chatboq, a SaaS chatbot platform. It also tests this site before every deploy.' },
-  { skill: 'Selenium (Python)', scene: 'cart', line: 'A full SauceDemo purchase, from login to checkout, with a page object for each screen.' },
-  { skill: 'Pytest', scene: 'tests', line: 'Runs my SauceDemo suite, including the logins that should fail.' },
-  { skill: 'Postman', scene: 'request', line: 'API requests and responses, checked while testing FigsFlow.' },
-  { skill: 'Azure Boards', scene: 'board', line: 'FigsFlow defects logged with steps, logs and screenshots, then verified once fixed.' },
+  { name: 'Playwright', logo: 'playwright', line: 'Scripts for key business workflows in a SaaS chatbot platform.', where: 'Brahmabyte Lab' },
+  { name: 'Selenium', logo: 'selenium', line: 'Browser tests in Python, built on page objects.', where: 'Brahmabyte Lab' },
+  { name: 'Postman', logo: 'postman', line: 'Checking API requests and responses.', where: 'Sterling Wells Services' },
+  { name: 'Azure Boards', logo: 'azuredevops', line: 'Logging defects with steps and screenshots, then verifying the fix.', where: 'Sterling Wells Services' },
+  { name: 'Pytest', logo: 'pytest', line: 'Running my Python tests and reporting what breaks.', where: 'Practice project' },
+];
+export const moreTools = [
+  { name: 'ClickUp', logo: 'clickup' }, { name: 'Jira', logo: 'jira' }, { name: 'Trello', logo: 'trello' }, { name: 'JMeter', logo: 'apachejmeter' },
+  { name: 'Git', logo: 'git' }, { name: 'Figma', logo: 'figma' }, { name: 'Notion', logo: 'notion' },
 ];
 
 export const experience = [
@@ -121,27 +136,12 @@ export const experience = [
 export const projects = [
   {
     title: 'FigsFlow', kind: 'Sterling Wells Services', year: '2026 – now', url: 'https://figsflow.com',
-    summary: 'Practice management software and a client portal. Proposals, compliance checks and signatures pass through it, so a missed defect lands on a real client.',
+    summary: 'Practice management software for accounting firms. It takes a client from proposal and engagement letter through to jobs, deadlines and billing, all on one record, so a missed defect lands on a real client.',
     coverage: {
       'Task management': ['Task workflows', 'Timesheets', 'Team assignments', 'Deadline tracking', 'Service pipelines'],
       'Client portal': ['Client onboarding', 'KYC/AML checks', 'Proposals', 'Engagement letters', 'E-signatures'],
     },
     stack: ['Manual', 'Regression', 'Postman', 'Azure Boards'],
-  },
-  {
-    title: 'SauceDemo automation', kind: 'Personal project', year: '2026', url: 'https://github.com/SonuSharma2/SauceDemo-Automation',
-    summary: 'An end-to-end purchase in Selenium and Pytest: log in, add three items, sort the list, check out and return to the store. Each screen has its own page object.',
-    code: {
-      file: 'page/cart.py',
-      text: `class cartpage:
-    def __init__(self, driver):
-        self.driver = driver
-        self.cart_button = (By.CLASS_NAME, "shopping_cart_link")
-
-    def cart_btn(self):
-        self.driver.find_element(*self.cart_button).click()`,
-    },
-    stack: ['Python', 'Selenium', 'Pytest', 'Page Object Model'],
   },
   {
     title: 'Chatboq', kind: 'Brahmabyte Lab', year: '2026', url: 'https://chatboq.com',
@@ -154,10 +154,14 @@ export const projects = [
   },
 ];
 
-export const academic = [
-  { title: 'Blockchain voting system', year: '2022', text: 'Final year project on Ethereum, trialled with 150 participants.' },
-  { title: 'Bus ticket booking', year: '2021', text: 'Java app with seat tracking, fares, cancellations and an admin schedule.' },
+export const sideProjects = [
+  { title: 'SauceDemo automation', kind: 'Practice project', year: '2026', stack: 'Python, Selenium, Pytest', text: 'Login and checkout tests for a demo store, with a page object for each screen.', url: 'https://github.com/SonuSharma2/SauceDemo-Automation' },
+  { title: 'Blockchain voting system', kind: 'Final year project', year: '2022', stack: 'Ethereum', text: 'A decentralised voting platform, trialled with 150 participants.' },
+  { title: 'Bus ticket booking', kind: 'Class project', year: '2021', stack: 'Java', text: 'Search, book and cancel tickets, with live seat tracking, fares and an admin schedule.' },
 ];
+
+export const certificates = ['Python (Basic), HackerRank', 'Git workshop', 'Robotics workshop on Arduino'];
+export const languages = ['English', 'Nepali', 'Hindi'];
 
 export const education = [
   { degree: 'Bachelor in Computer Science (Hons)', school: 'Sunway International Business School, IUKL', year: '2022', result: '3.46 GPA' },
@@ -165,4 +169,4 @@ export const education = [
   { degree: 'SLC, NEB Board', school: 'Shubharambha Secondary School, Kathmandu', year: '2015', result: '75%' },
 ];
 
-export const api: Record<string, unknown> = { me, skills, experience, projects, education };
+export const api: Record<string, unknown> = { me, skills, experience, projects: [...projects, ...sideProjects.filter((p) => p.url)], education };

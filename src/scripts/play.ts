@@ -1,4 +1,4 @@
-import { animate, inView, scroll, stagger } from 'motion';
+import { animate, inView, stagger } from 'motion';
 
 // Small interactions. Everything still works with animation paused.
 
@@ -34,39 +34,11 @@ function letters() {
   }, { passive: true });
 }
 
-// 2. Bug hunt: one bug per section. The counter jumps to the next one.
-function bugHunt() {
-  const bugs = all<HTMLButtonElement>('.bug'), counter = document.querySelector<HTMLButtonElement>('#hunt')!;
-  const toast = document.querySelector<HTMLElement>('#toast')!;
-  let timer = 0;
-  const left = () => bugs.filter((b) => !b.classList.contains('caught'));
-  const update = () => {
-    const n = bugs.length - left().length;
-    counter.querySelector('b')!.textContent = `${n}/${bugs.length}`;
-    counter.setAttribute('aria-label', `Bugs ${n}/${bugs.length} caught. ${left().length ? 'Go to the next bug' : 'Release the bugs again'}`);
-  };
-  const say = (t: string) => { toast.textContent = t; toast.classList.add('show'); clearTimeout(timer); timer = window.setTimeout(() => toast.classList.remove('show'), 3500); };
-  bugs.forEach((b) => b.addEventListener('click', () => {
-    if (b.classList.contains('caught')) return;
-    b.classList.add('caught'); b.disabled = true; update();
-    const n = left().length;
-    if (!n) celebrate();
-    say(n ? `Bug caught in ${b.dataset.where}. ${n} left.` : `All ${bugs.length} bugs caught. You would make a good tester.`);
-  }));
-  counter.addEventListener('click', () => {
-    const next = left()[0];
-    if (!next) { bugs.forEach((b) => { b.classList.remove('caught'); b.disabled = false; }); update(); say('The bugs are back.'); return; }
-    next.scrollIntoView({ block: 'center' });
-    next.focus({ preventScroll: true });
-  });
-  update();
-}
-
-// 3. Checklists tick themselves off, and the nav shows where you are.
+// 2. Project maps light up, and the nav shows where you are.
 function scrolling() {
-  const seen = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('seen'); seen.unobserve(e.target); } }), { threshold: 0.35 });
-  all<HTMLElement>('.scope, .checks').forEach((l) => {
-    l.querySelectorAll('li').forEach((li, i) => li.style.setProperty('--i', String(i)));
+  const seen = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('seen'); seen.unobserve(e.target); } }), { threshold: 0.25 });
+  all<HTMLElement>('.map').forEach((l) => {
+    l.querySelectorAll<HTMLElement | SVGElement>('.leaf').forEach((li, i) => li.style.setProperty('--i', String(i)));
     seen.observe(l);
   });
   const links = all<HTMLAnchorElement>('.top nav a');
@@ -77,38 +49,7 @@ function scrolling() {
   all('main section[id]').forEach((s) => here.observe(s));
 }
 
-// 4. Project cards: spring in, sink back when the next card covers them, and tilt towards the cursor.
-function cards() {
-  const list = all<HTMLElement>('.stack .case');
-  inView(list, (card) => {
-    card.classList.add('in');
-    if (moving()) animate([...card.children], { opacity: [0, 1], y: [70, 0], scale: [0.94, 1] }, { type: 'spring', stiffness: 170, damping: 19, delay: stagger(0.12) });
-  }, { amount: 0.15 });
-
-  const stacked = matchMedia('(min-width: 900px) and (min-height: 680px)');
-  scroll(() => list.slice(0, -1).forEach((card, i) => {
-    const covered = Math.min(1, Math.max(0, 1 - (list[i + 1].getBoundingClientRect().top - 104) / (innerHeight - 104)));
-    card.style.scale = moving() && stacked.matches ? String(1 - covered * 0.06) : '';
-  }));
-
-  // Measured against the panel's flat position: the tilting edge would slip out from under the mouse.
-  list.forEach((card) => {
-    const p = card.querySelector<HTMLElement>('.panel')!;
-    let tilted = false;
-    const flatten = () => { if (tilted) { tilted = false; animate(p, { rotateX: 0, rotateY: 0 }, moving() ? { type: 'spring', stiffness: 260, damping: 11 } : { duration: 0 }); } };
-    card.addEventListener('pointermove', (e) => {
-      if (e.pointerType === 'touch' || !moving()) return;
-      const r = card.getBoundingClientRect(), k = r.width / card.offsetWidth;
-      const x = (e.clientX - r.left) / k - p.offsetLeft, y = (e.clientY - r.top) / k - p.offsetTop;
-      if (x < 0 || y < 0 || x > p.offsetWidth || y > p.offsetHeight) return flatten();
-      tilted = true;
-      animate(p, { transformPerspective: 900, rotateX: (y / p.offsetHeight - 0.5) * -9, rotateY: (x / p.offsetWidth - 0.5) * 11 }, { type: 'spring', stiffness: 220, damping: 22 });
-    });
-    card.addEventListener('pointerleave', flatten);
-  });
-}
-
-// 5. Section headings spring up letter by letter. Words stay whole so lines wrap normally.
+// 3. Section headings spring up letter by letter. Words stay whole so lines wrap normally.
 function headings() {
   all<HTMLElement>('main h2').forEach((h) => {
     const words = h.textContent!.trim().split(/\s+/).map((word) => {
@@ -125,7 +66,7 @@ function headings() {
   });
 }
 
-// 6. Main buttons lean towards the cursor.
+// 4. Main buttons lean towards the cursor.
 function magnets() {
   all<HTMLElement>('.btn').forEach((b) => {
     b.addEventListener('pointermove', (e) => {
@@ -137,24 +78,7 @@ function magnets() {
   });
 }
 
-// 7. Confetti of passed checks when every bug is caught.
-function celebrate() {
-  if (!moving()) return;
-  for (let i = 0; i < 44; i++) {
-    const s = document.createElement('i');
-    s.className = 'confetti'; s.setAttribute('aria-hidden', 'true'); s.textContent = i % 3 ? '✓' : '●';
-    s.style.color = i % 4 ? 'var(--lime)' : 'var(--red)';
-    document.body.append(s);
-    const a = Math.random() * Math.PI * 2, d = 160 + Math.random() * 420;
-    s.animate([
-      { transform: 'translate(0,0) scale(.4)', opacity: 1 },
-      { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d - 140}px) rotate(${Math.random() * 500}deg) scale(1.3)`, opacity: 1, offset: 0.5 },
-      { transform: `translate(${Math.cos(a) * d * 1.2}px,${Math.sin(a) * d + 360}px) rotate(${Math.random() * 900}deg) scale(.8)`, opacity: 0 },
-    ], { duration: 1700 + Math.random() * 900, easing: 'cubic-bezier(.15,.7,.4,1)' }).onfinish = () => s.remove();
-  }
-}
-
-// 8. Reading highlight: words light up with scroll, then the marker sweeps key phrases.
+// 5. Reading highlight: words light up with scroll, then the marker sweeps key phrases.
 function reading() {
   const blocks = all<HTMLElement>('.lit').map((el) => ({ el, words: [...el.querySelectorAll<HTMLElement>('.w')], marks: [...el.querySelectorAll<HTMLElement>('mark')] }));
   let queued = false;
@@ -174,4 +98,4 @@ function reading() {
   update();
 }
 
-export function initPlay() { reading(); headings(); magnets(); letters(); bugHunt(); scrolling(); cards(); }
+export function initPlay() { reading(); headings(); magnets(); letters(); scrolling(); }

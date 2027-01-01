@@ -3,21 +3,19 @@ import '@fontsource-variable/bricolage-grotesque';
 import '@fontsource-variable/jetbrains-mono';
 import '@fontsource/instrument-serif/400-italic.css';
 import '../styles/global.css';
-import { me, skills, experience, projects, academic, education } from '../data/site';
+import '../styles/sections.css';
+import { me, skills, experience, projects, sideProjects, technical, certificates, languages, education } from '../data/site';
 import Lit from '../components/Lit.astro';
-import Kit from '../components/Kit.astro';
-import Bug from '../components/Bug.astro';
+import Tools from '../components/Tools.astro';
+import ScopeMap from '../components/ScopeMap.astro';
+import cv from '../data/cv.json';
 import { suite } from '../scripts/api-tests';
-import spec from '../../tests/site.spec.ts?raw';
 
-// The list of checks shown on the page is read from the real test file.
-const checks = [...spec.matchAll(/^\s*test\('([^']+)'/gm)].map((m) => m[1]);
-const nav = [['about', 'About'], ['toolkit', 'Toolkit'], ['experience', 'Experience'], ['work', 'Work'], ['api', 'API testing'], ['contact', 'Contact']];
+const nav = [['about', 'About'], ['tools', 'Tools'], ['skills', 'Skills'], ['experience', 'Experience'], ['work', 'Work'], ['projects', 'Projects'], ['api', 'API testing'], ['contact', 'Contact']];
 const strip = skills.flatMap((g) => g.items.map((i) => i.name));
 const title = `${me.name} | ${me.title} in Kathmandu, Nepal`;
 const description = 'Sonu Sharma is a QA Analyst in Kathmandu, Nepal. Manual, regression and API testing, plus automation with Selenium, Playwright and Pytest.';
 const og = new URL('/og.png', Astro.site).href;
-const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 ---
 <!doctype html>
 <html lang="en">
@@ -45,12 +43,13 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(
       knowsAbout: strip,
     })} />
     <script is:inline>
+      try { if (localStorage.getItem('theme') === 'light') { document.documentElement.dataset.theme = 'light'; document.querySelector('meta[name=theme-color]').content = '#f2f4ec'; } } catch (e) {}
       try { if (!sessionStorage.getItem('loaded') && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('loading'); } catch (e) {}
     </script>
   </head>
   <body>
     <div id="loader" aria-hidden="true">
-      <ul class="mono"><li>Fonts loaded</li><li>Every menu link has a target</li><li>API responds</li><li>5 bugs released</li></ul>
+      <ul class="mono"><li>Fonts loaded</li><li>Every menu link has a target</li><li>API responds</li></ul>
       <p class="mono">Testing this page before you see it</p>
       <div class="count"><b>0</b>%</div>
       <div class="track"><i></i></div>
@@ -60,8 +59,12 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(
     <header class="top">
       <a class="logo" href="#hero"><b>✓</b> Sonu Sharma</a>
       <nav aria-label="Sections">{nav.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}</nav>
-      <button id="inspect" class="hunt" aria-pressed="false">Inspect</button>
-      <button id="hunt" class="hunt">Bugs <b>0/5</b></button>
+      <button id="theme" type="button" aria-label="Switch to light theme">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <g class="sun"><circle cx="12" cy="12" r="4.500" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400" /></g>
+          <path class="moon" d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z" />
+        </svg>
+      </button>
     </header>
 
     <main id="main">
@@ -73,7 +76,7 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(
           <p class="serif tag">{me.headline}</p>
           <div class="actions">
             <a class="btn primary" href="#work">See my work</a>
-            <a class="btn" href={me.resume} target="_blank" rel="noopener">View CV</a>
+            <a class="btn" id="cv-open" href={me.resume} target="_blank" rel="noopener">View CV</a>
           </div>
         </div>
         <div class="hero-foot mono">
@@ -83,10 +86,9 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(
         </div>
       </section>
 
-      <div class="strip mono" aria-hidden="true"><div>{[0, 1].map(() => <span>{strip.map((s) => <>{s}<i>✓</i></>)}</span>)}</div></div>
+      <div class="strip mono" aria-hidden="true"><div>{[...Array(6)].map(() => <span>{strip.map((s) => <>{s}<i>✓</i></>)}</span>)}</div></div>
 
       <section id="about" class="wrap about">
-        <Bug where="About" delay={0} />
         <div>
           <h2>About</h2>
           <p class="lead lit"><Lit text={me.summary} marks={me.highlights} /></p>
@@ -106,114 +108,148 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(
         </div>
       </section>
 
-      <section id="toolkit" class="wrap">
-        <Bug where="Toolkit" delay={-7} />
-        <h2>Test toolkit</h2>
-        <p class="sub lit"><Lit text="What I test with, and where I used it." marks={['where I used it']} /></p>
-        <Kit />
+      <section id="tools" class="wrap">
+        <h2>Tools</h2>
+        <Tools />
       </section>
 
-      <section id="experience" class="wrap">
-        <Bug where="Experience" delay={-3} />
-        <h2>Experience</h2>
-        <div class="log">
-          {experience.map((e, i) => (
-            <details open={i === 0} class:list={{ now: e.current }}>
-              <summary>
-                <span class="mono when">{e.period}{e.current && <b>Current</b>}</span>
-                <span class="what">{e.role} <em class="serif">at</em> {e.company}</span>
-                <span class="mono dim">{e.type}</span>
-              </summary>
-              <ul class="duties">{e.highlights.map((h) => <li>{h}</li>)}</ul>
-              <a class="link" href={e.url} target="_blank" rel="noopener">Visit {e.company}</a>
-            </details>
+      <section id="skills" class="wrap">
+        <h2>Skills</h2>
+        <div class="skills">
+          {technical.map((g) => (
+            <div>
+              <h3>{g.group}</h3>
+              <ul class="lit">{g.items.map((s) => <li><Lit text={s} /></li>)}</ul>
+            </div>
           ))}
         </div>
       </section>
 
-      <section id="work" class="wrap">
-        <Bug where="Work" delay={-11} />
-        <h2>Work</h2>
-        <div class="stack">
-        {projects.map((p, i) => (
-          <article class="case" style={`--i:${i}`}>
-            <div>
-              <p class="mono dim">{p.kind}, {p.year}</p>
-              <h3>{p.title}</h3>
-              <p>{p.summary}</p>
-              <ul class="tags mono">{p.stack.map((s) => <li>{s}</li>)}</ul>
-              <a class="btn" href={p.url} target="_blank" rel="noopener">{p.code ? 'View the code' : `Visit ${new URL(p.url).hostname}`}</a>
-            </div>
-            <div class="panel mono">
-              {p.code && <><div class="bar"><i></i><i></i><i></i><span>{p.code.file}</span></div><pre tabindex="0" aria-label={`Code from ${p.code.file}`}>{p.code.text}</pre></>}
-              {p.coverage && <><div class="bar"><i></i><i></i><i></i><span>{slug(p.title)}/scope</span></div>
-                <div class="scope">{Object.entries(p.coverage).map(([k, v]) => <div><h4>{k}</h4><ul>{v.map((x) => <li>{x}</li>)}</ul></div>)}</div></>}
-            </div>
-          </article>
-        ))}
-        </div>
-
-        <div class="pair">
-          <article>
-            <h3>This site is tested too</h3>
-            <p>These Playwright checks run before every deploy. If one fails, the site does not ship.</p>
-            <ul class="checks mono">{checks.map((c) => <li>{c}</li>)}</ul>
-          </article>
-          <article>
-            <h3>Built at university</h3>
-            {academic.map((a) => <p><strong>{a.title}</strong>, {a.year}<br />{a.text}</p>)}
+      <section id="experience" class="wrap">
+        <h2>Experience</h2>
+        <ol class="route">
+          {experience.map((e, i) => (
+            <li class:list={{ now: e.current }}>
+              <p class="when">{e.period}<span>{e.type}</span></p>
+              <div class="bend" aria-hidden="true">
+                <svg viewBox="0 0 100 100" preserveAspectRatio="none">{['base', 'lit-line'].map((c) => <path class={c} d={i % 2 ? 'M100 0C100 55 0 45 0 100' : 'M0 0C0 55 100 45 100 100'} />)}</svg>
+                <i></i>
+              </div>
+              <div class="job">
+                <h3>{e.role}</h3>
+                <p class="at"><a href={e.url} target="_blank" rel="noopener">{e.company}</a></p>
+                <ul>{e.highlights.map((h) => <li>{h}</li>)}</ul>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <div class="roots">
+          <div>
             <h3>Education</h3>
-            {education.map((e) => <p><strong>{e.degree}</strong>, {e.year}<br />{e.school}, {e.result}</p>)}
-          </article>
+            {education.map((e) => <p><strong>{e.degree}</strong>{e.school}<br />{e.year}, {e.result}</p>)}
+          </div>
+          <div>
+            <h3>Certificates</h3>
+            <p>{certificates.map((c) => <strong>{c}</strong>)}</p>
+            <h3>Languages</h3>
+            <p><strong>{languages.join(', ')}</strong></p>
+          </div>
         </div>
       </section>
 
+      <section id="work" class="wrap">
+        <h2>Work</h2>
+        {projects.map((p) => (
+          <article class="case">
+            <div class="brief">
+              <h3>{p.title}</h3>
+              <div>
+                <p>{p.summary}</p>
+                <p class="mono dim">{p.kind}, {p.year}<br />{p.stack.join(', ')}</p>
+                <a class="btn" href={p.url} target="_blank" rel="noopener">Visit {new URL(p.url).hostname}</a>
+              </div>
+            </div>
+            <ScopeMap name={p.title} groups={p.coverage} />
+          </article>
+        ))}
+      </section>
+
+      <section id="projects" class="wrap">
+        <h2>Projects</h2>
+        <ul class="side">
+          {sideProjects.map((p) => (
+            <li>
+              <h3>{p.title}</h3>
+              <div>
+                <p>{p.text}</p>
+                {p.url && <a class="link" href={p.url} target="_blank" rel="noopener">View the code</a>}
+              </div>
+              <p class="mono dim">{p.kind}, {p.year}<br />{p.stack}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <section id="api" class="wrap">
-        <Bug where="API testing" delay={-5} />
         <h2>API testing</h2>
         <p class="sub lit"><Lit text="This site serves its content as JSON, so you can watch me test it. These checks run live in your browser." marks={['run live in your browser']} /></p>
-        <div class="panel play mono">
-          <div class="req"><b>GET</b><span id="api-url">/api/v1/{Object.keys(suite)[0]}.json</span><button id="api-all" class="btn primary">Run all tests</button></div>
-          <div class="ends" role="group" aria-label="Test cases">
-            {Object.keys(suite).map((n, i) => <button data-endpoint={n} aria-pressed={i === 0 ? 'true' : 'false'}><span>{n === 'salary-history' ? 'Negative: /salary-history' : `/${n}`}</span><i></i></button>)}
+        <div class="play">
+          <div class="send">
+            <button id="api-all" class="btn primary">Run all tests</button>
+            <svg class="wires" viewBox="0 0 140 280" preserveAspectRatio="none" aria-hidden="true">
+              {Object.keys(suite).map((n, i) => ['base', 'pulse'].map((c) => <path class={c} data-line={n} pathLength="100" d={`M0 140C70 140 60 ${28 + i * 56} 140 ${28 + i * 56}`} />))}
+            </svg>
+            <div class="ends mono" role="group" aria-label="Test cases">
+              {Object.keys(suite).map((n, i) => <button data-endpoint={n} aria-pressed={i === 0 ? 'true' : 'false'}><span>/{n}</span><i></i></button>)}
+            </div>
           </div>
           <div class="res">
+            <p class="mono dim">GET <span id="api-url">/api/v1/{Object.keys(suite)[0]}.json</span></p>
             <p id="api-status" role="status">Pick an endpoint, or run all tests.</p>
             <ul id="api-checks"></ul>
-            <h3 class="mono">Response body</h3>
-            <pre id="api-body" tabindex="0" aria-label="Response body">No request sent yet.</pre>
+            <pre id="api-body" class="mono" tabindex="0" aria-label="Response body">No request sent yet.</pre>
           </div>
         </div>
       </section>
 
       <section id="contact" class="wrap contact">
-        <div>
-          <h2>Open a hiring ticket</h2>
-          <p class="lead lit"><Lit text="Need someone to catch bugs before your users do?" marks={['before your users do']} /></p>
-          <ul class="reach">
-            <li><a href={`mailto:${me.email}`}>{me.email}</a></li>
-            <li><a href={`tel:${me.phone.replace(/-/g, '')}`}>{me.phone}</a></li>
-            <li><a href={me.github} target="_blank" rel="noopener">github.com/SonuSharma2</a></li>
-            <li><a href={me.linkedin} target="_blank" rel="noopener">linkedin.com/in/sonu-sharmaa</a></li>
-            <li><a href={me.instagram} target="_blank" rel="noopener">instagram.com/____sonu01____</a></li>
-          </ul>
-        </div>
-        <form id="contact-form" class="panel">
-          <dl class="meta"><div><dt>Type</dt><dd>Job opening</dd></div><div><dt>Assignee</dt><dd>{me.name}</dd></div><div><dt>Status</dt><dd class="open">Open</dd></div></dl>
-          <label>Title<input name="subject" required /></label>
-          <div class="two"><label>Your name<input name="name" autocomplete="name" required /></label>
-          <label>Your email<input name="email" type="email" autocomplete="email" required /></label></div>
-          <label>Description<textarea name="message" rows="4" required></textarea></label>
-          <button class="btn primary">{import.meta.env.PUBLIC_WEB3FORMS_KEY ? 'Submit ticket' : 'Submit by email'}</button>
+        <h2>Open a hiring ticket</h2>
+        <p class="lead lit"><Lit text="Need someone to catch bugs before your users do?" marks={['before your users do']} /></p>
+        <form id="contact-form" class="ticket">
+          <div class="fill">
+            <label>Title<input name="subject" required /></label>
+            <div class="two"><label>Your name<input name="name" autocomplete="name" required /></label>
+            <label>Your email<input name="email" type="email" autocomplete="email" required /></label></div>
+            <label>Description<textarea name="message" rows="3" required></textarea></label>
+          </div>
+          <div class="stub">
+            <dl><div><dt>Type</dt><dd>Job opening</dd></div><div><dt>Assignee</dt><dd>{me.name}</dd></div><div><dt>Status</dt><dd>Open</dd></div></dl>
+            <button class="btn">{import.meta.env.PUBLIC_WEB3FORMS_KEY ? 'Submit ticket' : 'Submit by email'}</button>
+          </div>
           <p id="form-note" role="status"></p>
         </form>
+        <ul class="reach">
+          <li><a href={`mailto:${me.email}`}>{me.email}</a></li>
+          <li><a href={`tel:${me.phone.replace(/-/g, '')}`}>{me.phone}</a></li>
+          <li><a href={me.github} target="_blank" rel="noopener">GitHub</a></li>
+          <li><a href={me.linkedin} target="_blank" rel="noopener">LinkedIn</a></li>
+          <li><a href={me.instagram} target="_blank" rel="noopener">Instagram</a></li>
+        </ul>
       </section>
     </main>
 
     <footer class="wrap mono"><span>© {new Date().getFullYear()} {me.name}</span></footer>
 
-    <div id="probe" class="mono" aria-hidden="true" hidden><span></span></div>
-    <p id="toast" role="status"></p>
+    <dialog id="cv" aria-label="CV preview">
+      <div class="cv-bar">
+        <strong>{me.name}, CV</strong>
+        <a class="btn primary" href={me.resume} download>Download PDF</a>
+        <button class="btn" type="button" id="cv-close">Close</button>
+      </div>
+      <div class="cv-pages" tabindex="0" role="region" aria-label="CV pages">
+        {cv.pages.map((g, i) => <img src={g.src} width={g.width} height={g.height} loading="lazy" alt={`Page ${i + 1} of ${cv.pages.length} of the CV. Download the PDF for selectable text.`} />)}
+      </div>
+    </dialog>
 
     <script>import '../scripts/main.ts';</script>
   </body>
