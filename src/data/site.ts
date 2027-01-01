@@ -157,7 +157,7 @@ export const projects = [
 export const sideProjects = [
   { title: 'SauceDemo automation', kind: 'Practice project', year: '2026', stack: 'Python, Selenium, Pytest', text: 'Login and checkout tests for a demo store, with a page object for each screen.', url: 'https://github.com/SonuSharma2/SauceDemo-Automation' },
   { title: 'Blockchain voting system', kind: 'Final year project', year: '2022', stack: 'Ethereum', text: 'A decentralised voting platform, trialled with 150 participants.' },
-  { title: 'Bus ticket booking', kind: 'Class project', year: '2021', stack: 'Java', text: 'Search, book and cancel tickets, with live seat tracking, fares and an admin schedule.' },
+  { title: 'Bus ticket booking', kind: 'Class project', year: '2021', stack: 'Java', text: 'Search, book and cancel tickets, with live seat tracking, fares and an admin schedule.', url: 'https://github.com/SonuSharma2/BusTicketBooking-System', linkText: 'View the 2027 rebuild' },
 ];
 
 export const certificates = ['Python (Basic), HackerRank', 'Git workshop', 'Robotics workshop on Arduino'];

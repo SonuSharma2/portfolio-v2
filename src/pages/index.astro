@@ -182,7 +182,7 @@ const og = new URL('/og.png', Astro.site).href;
               <h3>{p.title}</h3>
               <div>
                 <p>{p.text}</p>
-                {p.url && <a class="link" href={p.url} target="_blank" rel="noopener">View the code</a>}
+                {p.url && <a class="link" href={p.url} target="_blank" rel="noopener">{p.linkText ?? 'View the code'}</a>}
               </div>
               <p class="mono dim">{p.kind}, {p.year}<br />{p.stack}</p>
             </li>
