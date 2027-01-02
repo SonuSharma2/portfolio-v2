@@ -169,4 +169,24 @@ export const education = [
   { degree: 'SLC, NEB Board', school: 'Shubharambha Secondary School, Kathmandu', year: '2015', result: '75%' },
 ];
 
-export const api: Record<string, unknown> = { me, skills, experience, projects: [...projects, ...sideProjects.filter((p) => p.url)], education };
+// The JSON API: one file per entry at /api/v1/<name>.json. `cv` is everything in one call.
+const { email, phone, github, linkedin, instagram } = me;
+// The Skills section's list, with where each was used when the hero map says so.
+const sameSkill: Record<string, string> = { 'UI testing': 'UI/UX testing', 'MySQL (CRUD operations)': 'MySQL', HTML: 'HTML & CSS', CSS: 'HTML & CSS' };
+const used = new Map(skills.flatMap((g) => g.items.map((i) => [i.name, i.usedAt] as const)));
+const parts = {
+  me,
+  experience,
+  skills: technical.map((g) => ({ group: g.group, items: g.items.map((name) => { const usedAt = used.get(sameSkill[name] ?? name); return usedAt ? { name, usedAt } : { name }; }) })),
+  tools: [...featured, ...moreTools].map(({ logo, ...tool }) => tool),
+  projects: [...projects, ...sideProjects],
+  education,
+  certificates,
+  languages,
+  contact: { email, phone, github, linkedin, instagram },
+};
+export const api: Record<string, unknown> = { ...parts, cv: parts };
+export const endpoints: [string, string][] = [
+  ['me', 'who I am'], ['experience', 'where I have worked'], ['skills', 'what I can do, and where I used it'], ['tools', 'what I test with'], ['projects', 'what I have tested and built'],
+  ['education', 'degrees and results'], ['certificates', 'courses and workshops'], ['languages', 'what I speak'], ['contact', 'how to reach me'], ['cv', 'everything in one call'],
+];

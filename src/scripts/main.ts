@@ -1,5 +1,5 @@
 import { me } from '../data/site';
-import { initGame } from './game';
+import { initApiTest } from './api-test';
 import { startField } from './field';
 import { createIntro } from './intro';
 import { runLoader } from './loader';
@@ -37,18 +37,32 @@ themeBtn.addEventListener('click', () => {
 });
 nameTheme();
 
-// ID card: drag it, and it springs back. The styles move the card and its strap together.
+// ID card: click it to turn it over to the QR codes, or drag it and it springs back. The styles move the card and its strap together.
 const card = $<HTMLElement>('#badge'), lanyard = card.parentElement!;
 const pull = (x: number, y: number) => { lanyard.style.setProperty('--dx', String(x)); lanyard.style.setProperty('--dy', String(y)); };
 const within = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
-let start: [number, number] | null = null;
-card.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') return; start = [e.clientX, e.clientY]; card.setPointerCapture(e.pointerId); lanyard.classList.add('held'); });
+let start: [number, number] | null = null, dragged = false;
+card.addEventListener('pointerdown', (e) => { dragged = false; if (e.pointerType === 'touch' || (e.target as Element).closest('a, button')) return; start = [e.clientX, e.clientY]; card.setPointerCapture(e.pointerId); lanyard.classList.add('held'); });
 card.addEventListener('pointermove', (e) => {
+  if (start && Math.hypot(e.clientX - start[0], e.clientY - start[1]) > 6) dragged = true;
   if (start) pull(within((e.clientX - start[0]) * 0.6, -260, 260), within((e.clientY - start[1]) * 0.35, -70, 160));
 });
 const drop = () => { start = null; lanyard.classList.remove('held'); pull(0, 0); };
 card.addEventListener('pointerup', drop);
 card.addEventListener('pointercancel', drop);
+const front = card.querySelector<HTMLElement>('.front')!, back = card.querySelector<HTMLElement>('.back')!;
+card.addEventListener('click', (e) => {
+  const on = e.target as Element, pick = on.closest<HTMLElement>('[data-pick]');
+  if (pick) {
+    back.querySelectorAll<HTMLElement>('[data-pick]').forEach((b) => b.setAttribute('aria-pressed', String(b === pick)));
+    back.querySelectorAll<HTMLElement>('[data-code]').forEach((c) => { c.hidden = c.dataset.code !== pick.dataset.pick; });
+    return;
+  }
+  if (dragged || on.closest('a')) return;
+  const over = card.classList.toggle('flipped');
+  front.inert = over; back.inert = !over; // only the side you can see takes focus
+  if (on.closest('button')) (over ? back : front).querySelector<HTMLElement>('[data-flip]')!.focus({ preventScroll: true });
+});
 
 // CV: preview it here. Without scripts, or with Ctrl-click, the link opens the PDF itself.
 const cv = $<HTMLDialogElement>('#cv');
@@ -59,7 +73,7 @@ $<HTMLAnchorElement>('#cv-open').addEventListener('click', (e) => {
 $('#cv-close').addEventListener('click', () => cv.close());
 cv.addEventListener('click', (e) => { if (e.target === cv) cv.close(); }); // a click on the backdrop
 
-initGame();
+initApiTest();
 
 // Contact. Without a Web3Forms key this opens the visitor's email app, and says so.
 const form = $<HTMLFormElement>('#contact-form'), note = $<HTMLElement>('#form-note');

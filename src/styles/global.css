@@ -93,11 +93,18 @@ h1 { font-size: clamp(4.6rem, 11.5vw, 10.5rem); line-height: .86; letter-spacing
 .lanyard::before { content: ''; position: absolute; left: calc(50% - 8px); top: -60px; width: 16px; height: 150px; background: repeating-linear-gradient(135deg, var(--fill) 0 7px, #93b81f 7px 14px); mask-image: linear-gradient(transparent, #000 45%);
   /* It hangs from a point 130px above the card, and turns and stretches to reach the card. */
   transform-origin: 50% 0; transform: rotate(calc(-1 * atan2(var(--dx), 130 + var(--dy)))) scaleY(calc(hypot(var(--dx), 130 + var(--dy)) / 130)); }
-.badge { position: relative; transform-origin: 50% 0; padding: 1rem; border: 1px solid var(--edge-card); border-radius: 18px; background: var(--card); cursor: grab; user-select: none; transform: translate(calc(var(--dx) * 1px), calc(var(--dy) * 1px)) rotate(calc(var(--dx) * -.06deg)); }
+.badge { position: relative; transform-origin: 50% 0; perspective: 1100px; cursor: grab; user-select: none; transform: translate(calc(var(--dx) * 1px), calc(var(--dy) * 1px)) rotate(calc(var(--dx) * -.06deg)); }
 .held .badge { cursor: grabbing; }
 .slot { width: 54px; height: 9px; margin: 0 auto 1rem; border-radius: 9px; background: var(--bg); border: 1px solid var(--edge-card); }
 .badge img { display: block; width: 100%; height: auto; border-radius: 10px; margin-bottom: 1rem; }
 .badge strong { display: block; font-size: 1.35rem; } .badge span { color: var(--muted); }
+/* Click the card and it turns over to the QR codes. */
+.flip { position: relative; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.3, 1.3, .5, 1); } .flipped .flip { transform: rotateY(180deg); } [data-motion='off'] .flip { transition: none; }
+.face { padding: 1rem; border: 1px solid var(--edge-card); border-radius: 18px; background: var(--card); backface-visibility: hidden; -webkit-backface-visibility: hidden; } .back { position: absolute; inset: 0; display: flex; flex-direction: column; transform: rotateY(180deg); } .back .slot { flex: none; }
+.foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; } .face button { min-height: 36px; padding: 0 .9rem; border: 1px solid var(--wire); border-radius: 99px; background: none; color: var(--ink); font: 550 .9375rem var(--display); cursor: pointer; } .face button:hover { border-color: var(--lime); }
+.code { display: block; color: var(--ink); text-align: center; text-underline-offset: 4px; } .code[hidden] { display: none; } .code svg { display: block; width: 100%; max-width: 250px; margin: 0 auto .5rem; border-radius: 10px; } .badge .code span { color: inherit; }
+.picks { display: flex; justify-content: center; gap: .1rem; margin-top: auto; } .face .picks button { padding: 0 .6rem; border-color: transparent; color: var(--muted); } .face .picks [aria-pressed='true'] { border-color: var(--lime); color: var(--ink); }
+.face .turn-back { align-self: center; border: 0; color: var(--muted); } .face .turn-back:hover { color: var(--lime); }
 
 footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 2rem; margin-top: clamp(4rem, 9vw, 7rem); padding-block: 1.6rem; border-top: 1px solid var(--line); color: var(--faint); }
 
@@ -128,7 +135,7 @@ main > section.wrap { position: relative; }
   .hero-copy { margin-top: 0; padding-bottom: 385px; }
   h1 { font-size: clamp(4.4rem, 23vw, 9rem); }
   .about { grid-template-columns: minmax(0, 1fr); }
-  .lanyard { width: 260px; justify-self: center; margin-top: 2rem; }
+  .lanyard { width: 260px; justify-self: center; margin-top: 2rem; } .face .picks button { padding: 0 .5rem; font-size: .875rem; }
 }
 .stop { display: inline-block; }
 

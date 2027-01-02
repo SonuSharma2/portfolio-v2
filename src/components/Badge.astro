@@ -1,0 +1,34 @@
+---
+import qrcode from 'qrcode-generator';
+import { me } from '../data/site';
+// The QR codes are drawn at build time from the links in site.ts, so they can never go out of date.
+const qr = (url: string) => {
+  const code = qrcode(0, 'M'); code.addData(url); code.make();
+  const n = code.getModuleCount();
+  let d = '';
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (code.isDark(y, x)) d += `M${x + 4} ${y + 4}h1v1h-1z`;
+  return { d, size: n + 8 }; // four empty squares around it, which scanners need
+};
+const profiles = [['LinkedIn', me.linkedin], ['GitHub', me.github], ['Instagram', me.instagram]].map(([name, url]) => ({ name, url, ...qr(url) }));
+---
+<div id="badge" class="badge">
+  <div class="flip">
+    <div class="face front">
+      <div class="slot"></div>
+      <img src="/avatar.webp" width="576" height="633" alt="Portrait of Sonu Sharma" draggable="false" loading="lazy" />
+      <strong>{me.name}</strong>
+      <div class="foot"><span class="mono">{me.title}</span><button type="button" data-flip aria-label="Connect: show QR codes for my profiles">Connect</button></div>
+    </div>
+    <div class="face back" inert>
+      <div class="slot"></div>
+      {profiles.map((p, i) => (
+        <a class="code" data-code={p.name} href={p.url} target="_blank" rel="noopener" hidden={i > 0} draggable="false">
+          <svg viewBox={`0 0 ${p.size} ${p.size}`} role="img" aria-label={`QR code for my ${p.name} profile`} shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff" /><path d={p.d} fill="#0a0a09" /></svg>
+          <span>Scan, or open {p.name}</span>
+        </a>
+      ))}
+      <div class="picks" role="group" aria-label="Profile">{profiles.map((p, i) => <button type="button" data-pick={p.name} aria-pressed={String(i === 0)}>{p.name}</button>)}</div>
+      <button type="button" class="turn-back" data-flip>Back to photo</button>
+    </div>
+  </div>
+</div>

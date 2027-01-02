@@ -9,7 +9,8 @@ import Lit from '../components/Lit.astro';
 import Tools from '../components/Tools.astro';
 import ScopeMap from '../components/ScopeMap.astro';
 import cv from '../data/cv.json';
-import Game from '../components/Game.astro';
+import Badge from '../components/Badge.astro';
+import ApiTest from '../components/ApiTest.astro';
 
 const nav = [['about', 'About'], ['tools', 'Tools'], ['skills', 'Skills'], ['experience', 'Experience'], ['work', 'Work'], ['projects', 'Projects'], ['api', 'API testing'], ['contact', 'Contact']];
 const strip = skills.flatMap((g) => g.items.map((i) => i.name));
@@ -99,12 +100,7 @@ const og = new URL('/og.png', Astro.site).href;
           </dl>
         </div>
         <div class="lanyard">
-          <div id="badge" class="badge">
-            <div class="slot"></div>
-            <img src="/avatar.webp" width="576" height="633" alt="Portrait of Sonu Sharma" draggable="false" loading="lazy" />
-            <strong>{me.name}</strong>
-            <span class="mono">{me.title}</span>
-          </div>
+          <Badge />
         </div>
       </section>
 
@@ -192,8 +188,8 @@ const og = new URL('/og.png', Astro.site).href;
 
       <section id="api" class="wrap">
         <h2>API testing</h2>
-        <p class="sub">Find the bug. An app was asked to do something, and this is what its API sent back. Click the line that is wrong.</p>
-        <Game />
+        <p class="sub">Ask my CV something, then try to break the API. My checks run on every response.</p>
+        <ApiTest />
       </section>
 
       <section id="contact" class="wrap contact">

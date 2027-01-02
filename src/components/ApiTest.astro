@@ -1,0 +1,27 @@
+---
+// Drawn here; scripts/api-test.ts makes it work.
+const starters = ['Where did you use Selenium?', 'What is your current job?', 'How can I contact you?'];
+---
+<div class="lab" id="lab">
+  <form class="lab-ask">
+    <label for="lab-q" class="sr">Your question</label>
+    <input id="lab-q" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="Ask about my CV" />
+    <button class="btn primary">Ask</button>
+  </form>
+  <div class="starters" role="group" aria-label="Questions to try">{starters.map((q) => <button type="button" data-ask={q}>{q}</button>)}</div>
+  <div class="lab-desk">
+    <div class="lab-answer">
+      <h3 id="lab-asked">Answer</h3>
+      <p class="mono call" id="lab-call">GET /api/v1/cv.json</p>
+      <div class="found" id="lab-found" tabindex="0" role="region" aria-labelledby="lab-asked"><p>Ask a question and the answer shows here, straight from the API.</p></div>
+      <p class="next" id="lab-next" hidden>Next: <button type="button"></button></p>
+      <details id="lab-json" hidden><summary>View JSON</summary><pre class="mono" tabindex="0" aria-label="JSON response"></pre></details>
+    </div>
+    <div class="lab-checks">
+      <h3>Checks <span class="tally" id="lab-tally" role="status"></span></h3>
+      <ul id="lab-list"></ul>
+      <div class="breaks" id="lab-breaks" role="group" aria-label="Break the response" hidden></div>
+      <div class="report" id="lab-report" hidden></div>
+    </div>
+  </div>
+</div>
