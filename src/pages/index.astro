@@ -10,9 +10,9 @@ import Tools from '../components/Tools.astro';
 import ScopeMap from '../components/ScopeMap.astro';
 import cv from '../data/cv.json';
 import Badge from '../components/Badge.astro';
-import ApiTest from '../components/ApiTest.astro';
+import Flow from '../components/Flow.astro';
 
-const nav = [['about', 'About'], ['tools', 'Tools'], ['skills', 'Skills'], ['experience', 'Experience'], ['work', 'Work'], ['projects', 'Projects'], ['api', 'API testing'], ['contact', 'Contact']];
+const nav = [['about', 'About'], ['tools', 'Tools'], ['skills', 'Skills'], ['experience', 'Experience'], ['work', 'Work'], ['projects', 'Projects'], /* ['api', 'API testing'], */ ['contact', 'Contact']];
 const strip = skills.flatMap((g) => g.items.map((i) => i.name));
 const title = `${me.name} | ${me.title} in Kathmandu, Nepal`;
 const description = 'Sonu Sharma is a QA Analyst in Kathmandu, Nepal. Manual, regression and API testing, plus automation with Selenium, Playwright and Pytest.';
@@ -186,11 +186,13 @@ const og = new URL('/og.png', Astro.site).href;
         </ul>
       </section>
 
+      {/* API testing is hidden for now. To bring it back, uncomment this and its entry in `nav` above.
       <section id="api" class="wrap">
         <h2>API testing</h2>
-        <p class="sub">Ask my CV something, then try to break the API. My checks run on every response.</p>
-        <ApiTest />
+        <p class="sub">This is a real request to this site's API, checked the way I check one at work.</p>
+        <Flow />
       </section>
+      */}
 
       <section id="contact" class="wrap contact">
         <h2>Open a hiring ticket</h2>

@@ -4,8 +4,7 @@ import { me, api, featured, moreTools, projects, sideProjects, technical } from 
 import { createHash } from 'node:crypto';
 import jsQR from 'jsqr';
 import cv from '../src/data/cv.json' with { type: 'json' };
-import { answer, followUp, plan, redo } from '../src/scripts/ask';
-import { breaks, check, type Reply } from '../src/scripts/checks';
+import { bugs, checks, failed, type Reply } from '../src/scripts/checks';
 
 test('page loads with no console errors or failed requests', async ({ page }) => {
   const problems: string[] = [];
@@ -21,11 +20,11 @@ for (const theme of ['dark', 'light']) test(`no accessibility violations in the 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
   await page.goto('/');
-  await page.getByRole('button', { name: 'How can I contact you?' }).click();
-  await expect(page.locator('#lab-found')).toContainText(me.phone);
-  await page.locator('#lab-json summary').click();
-  await page.getByRole('button', { name: 'Missing field' }).click();
-  await expect(page.locator('#lab-report')).toBeVisible();
+  if (await page.locator('#flow').count()) {
+    await page.locator('#flow').scrollIntoViewIfNeeded();
+    await page.getByRole('button', { name: 'Break it' }).click();
+    await expect(page.locator('#flow-bug')).toBeVisible();
+  }
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
 });
@@ -85,121 +84,45 @@ test('API returns the same data the page shows', async ({ request }) => {
   }
 });
 
-// Each question must find the first text and, when given, leave out the second.
-const questions: [string, string, string?][] = [
-  ['Where did you use Selenium?', 'Brahmabyte', 'Heal Home Care (Nov'],
-  ['Have you worked with Postman?', 'Sterling Wells'],
-  ['What is your current job?', 'Sterling Wells Services', 'Brahmabyte'],
-  ['How many years of experience do you have?', 'Nov 2023'],
-  ["What's your email?", 'sonushar059@gmail.com', 'phone'],
-  ['phone number', '+977-986-047-6428', 'email'],
-  ['How can I contact you?', 'linkedin'],
-  ['Where are you based?', 'Kathmandu'],
-  ['Are you available?', 'Open to QA'],
-  ['Who are you?', 'Sonu Sharma'],
-  ['what did you study', 'Sunway'],
-  ['What is your GPA?', '3.46'],
-  ['Which languages do you speak?', 'Nepali', 'Python'],
-  ['What programming languages do you know?', 'Python', 'Nepali'],
-  ['certificates', 'HackerRank'],
-  ['show me your projects', 'Blockchain voting system'],
-  ['projects with python', 'SauceDemo', 'Blockchain'],
-  ['do you know java', 'Bus ticket booking', 'Chatboq'],
-  ['what did you do at heal home care', 'verify fixes before release', 'Brahmabyte Lab ('],
-  ['automation', 'Selenium'],
-  ['kyc', 'KYC/AML'],
-  ['tools', 'Azure Boards'],
-  ['have you done api testing', 'Postman', 'Heal Home Care ('],
-  ['mobile testing', 'mobile app features', '+977'],
-  ['do you know sql', 'MySQL'],
-  ['do you know C', 'Skill: C"'],
-  ['can you write automation tests', 'Selenium'],
-  ['bug tracking tools', 'Azure Boards'],
-  ['how long have you been testing', 'Nov 2023'],
-  ['performance testing', 'JMeter'],
-  ['what was your last job', 'Brahmabyte Lab'],
-];
-const find = (q: string) => {
-  let p = plan(q), found = answer(p, api[p.endpoint]);
-  if (!found.length && p.terms.length && !p.offCv) { p = { ...p, endpoint: 'cv' }; found = answer(p, api.cv); }
-  return { p, found, reply: { endpoint: p.endpoint, status: 200, type: 'application/json', ms: 5, data: api[p.endpoint] } as Reply };
-};
-test('questions find the right part of the CV', () => {
-  for (const [q, want, not] of questions) {
-    const text = JSON.stringify(find(q).found);
-    expect(text, q).toContain(want);
-    if (not) expect(text, q).not.toContain(not);
+test('API checks pass on the real data, and each bug fails exactly one', () => {
+  const real: Reply = { status: 200, type: 'application/json', ms: 5, data: api.experience }, before = JSON.stringify(real);
+  expect(failed(real)).toEqual([]);
+  for (const bug of bugs) {
+    const reply = bug.apply(real);
+    expect(failed(reply), bug.title).toHaveLength(1);
+    // What the report says must be what is in the data.
+    const has = (r: Reply, text: string) => String(r.status) === text || JSON.stringify(r.data).includes(`"${text}"`);
+    expect(has(real, bug.expected), bug.expected).toBe(true);
+    if (bug.actual !== 'undefined') expect(has(reply, bug.actual), bug.actual).toBe(true);
   }
-  // Not in the CV, so no answer rather than a wrong one.
-  for (const q of ['What is your expected salary?', 'do you know kubernetes', 'what is your notice period']) expect(find(q).found, q).toEqual([]);
+  expect(JSON.stringify(real), 'the real response is never changed').toBe(before);
 });
 
-test('checks pass on the real data, and every break is caught by exactly one', () => {
-  for (const [q] of questions) {
-    const { p, found, reply } = find(q), section = String(found[0].ref[0]);
-    expect(check(reply, section).filter((c) => c.error), q).toEqual([]);
-    const before = JSON.stringify(reply);
-    for (const b of breaks(reply, found[0].ref)) {
-      const broken = b.apply(reply), failed = check(broken, section).filter((c) => c.error);
-      expect(failed.length, `${q}: ${b.label} ${JSON.stringify(failed)}`).toBe(1);
-      expect(b.report.expected, `${q}: ${b.label}`).not.toBe(b.report.actual);
-      expect(redo(p, found, broken.data).length).toBe(found.length);
-    }
-    expect(JSON.stringify(reply), 'the real response is never changed').toBe(before);
-    expect(find(followUp(found, reply.data, q)).found.length, `follow-up to ${q}`).toBeGreaterThan(0);
+test('API line runs, catches every bug and recovers', async ({ page }) => {
+  await page.goto('/');
+  test.skip(!(await page.locator('#flow').count()), 'the API testing section is hidden');
+  const says = page.locator('#flow-says'), tally = page.locator('#flow-checks'), n = checks.length;
+  await page.locator('#flow').evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' as ScrollBehavior }));
+  await expect(tally).toHaveText(`${n} of ${n} passed`);
+  await expect(page.locator('#flow-api')).toHaveText(/^200, \d+ ms$/);
+  for (const bug of bugs) {
+    await page.getByRole('button', { name: 'Break it' }).click();
+    await expect(says).toHaveText(`Caught it. ${bug.title}`);
+    await expect(tally).toHaveText(`${n - 1} of ${n} passed`);
+    await expect(page.locator('#flow-api')).toContainText('simulated');
+    await expect(page.locator('#flow-bug')).toContainText(bug.severity);
+    await page.getByRole('button', { name: 'Fix it' }).click();
+    await expect(says).toHaveText('All good. Now try to break it.');
+    await expect(page.locator('#flow-bug')).toBeHidden();
   }
 });
 
-test('API section answers, breaks, reports and recovers', async ({ page }) => {
+test('API line says so when the API does not answer', async ({ page }) => {
+  await page.route('**/api/v1/experience.json', (r) => r.abort());
   await page.goto('/');
-  const answerBox = page.locator('#lab-found'), tally = page.locator('#lab-tally'), report = page.locator('#lab-report');
-  await page.locator('#lab').scrollIntoViewIfNeeded();
-  await expect(answerBox).toContainText('QA Intern, Brahmabyte Lab'); // it opens with a real answer
-  await expect(tally).toHaveText('6 of 6 passed');
-  await page.getByRole('button', { name: 'Missing field' }).click();
-  await expect(tally).toHaveText('5 of 6 passed');
-  await expect(page.locator('#lab-list .fail')).toContainText('Every job has a company');
-  await expect(answerBox).toContainText('QA Intern, undefined');
-  await expect(page.locator('#lab-call')).toContainText('simulated');
-  await expect(report).toContainText('Company is missing');
-  await expect(report).toContainText('"Brahmabyte Lab"');
-  await page.getByRole('button', { name: 'Fix it' }).click();
-  await expect(report).toBeHidden();
-  await expect(tally).toHaveText('6 of 6 passed');
-  await expect(answerBox).toContainText('QA Intern, Brahmabyte Lab');
-  await page.locator('#lab-next button').click();
-  await expect(page.locator('#lab-asked')).toHaveText('What did you do at Brahmabyte Lab?');
-});
-
-test('the Ask button shows only while a question is being typed', async ({ page }) => {
-  await page.goto('/');
-  const box = page.getByRole('textbox', { name: 'Your question' }), button = page.getByRole('button', { name: 'Ask', exact: true });
-  await expect(button).toBeHidden();
-  await box.fill('do you know sql');
-  await button.click();
-  await expect(page.locator('#lab-found')).toContainText('MySQL');
-  await expect(button).toBeHidden();
-});
-
-test('API section handles curl, unknown questions and odd input', async ({ page }) => {
-  await page.goto('/');
-  const box = page.getByRole('textbox', { name: 'Your question' }), found = page.locator('#lab-found'), json = page.locator('#lab-json pre');
-  const ask = async (s: string) => { await box.fill(s); await box.press('Enter'); await expect(page.locator('#lab-asked')).toHaveText(s); };
-  for (const [name, expected] of Object.entries(api)) {
-    await ask(`curl /api/v1/${name}`);
-    await expect(page.locator('#lab-call')).toContainText(`/${name}.json  200`);
-    expect(JSON.parse((await json.textContent())!), name).toEqual(expected);
-  }
-  await ask('curl https://sonusharma.com.np/api/v1/experience.json | grep Playwright');
-  await expect(json).toContainText('Brahmabyte Lab');
-  await expect(json).not.toContainText('Heal Home Care');
-  await ask('curl /api/v1/nope');
-  await expect(page.locator('#lab-list .fail').first()).toContainText('expected 200, got 404');
-  await ask('curl https://example.com/api/v1/me');
-  await expect(found).toContainText("Only this site's own API");
-  await ask('<img src=x>');
-  await expect(found).toContainText('could not find that in my CV');
-  await expect(page.locator('#lab img')).toHaveCount(0);
+  test.skip(!(await page.locator('#flow').count()), 'the API testing section is hidden');
+  await page.locator('#flow').scrollIntoViewIfNeeded();
+  await expect(page.locator('#flow-says')).toContainText('did not answer');
 });
 
 test('contact form blocks bad input', async ({ page }) => {

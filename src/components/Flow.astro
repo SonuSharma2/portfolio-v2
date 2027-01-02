@@ -1,0 +1,18 @@
+---
+import { checks } from '../scripts/checks';
+// Drawn here; scripts/flow.ts sends the request and runs the checks.
+---
+<div class="flow" id="flow">
+  <ol class="stops">
+    <li><i></i><b>You</b><span class="mono">GET /experience</span></li>
+    <li><i></i><b>API</b><span class="mono" id="flow-api">waiting</span></li>
+    <li><i></i><b>Checks</b><span class="mono" id="flow-checks">{checks.length} to run</span></li>
+  </ol>
+  <div class="outcome">
+    <div>
+      <p class="says" id="flow-says" role="status">Every response gets {checks.length} checks.</p>
+      <dl id="flow-bug" hidden><div><dt>Severity</dt><dd></dd></div><div><dt>Expected</dt><dd></dd></div><div><dt>Actual</dt><dd></dd></div></dl>
+    </div>
+    <button type="button" class="btn primary" id="flow-btn" hidden>Break it</button>
+  </div>
+</div>

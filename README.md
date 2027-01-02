@@ -1,6 +1,6 @@
 # Sonu Sharma, QA portfolio
 
-Static site built with Astro. No UI framework; the animations and the API testing section (`src/scripts/api-test.ts`, questions in `ask.ts`, checks in `checks.ts`) are plain TypeScript.
+Static site built with Astro. No UI framework; the animations and the API testing section (`src/scripts/flow.ts`, checks and bugs in `checks.ts`) are plain TypeScript.
 
     npm install
     npm run dev                                      # http://localhost:4321

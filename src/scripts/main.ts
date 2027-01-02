@@ -1,5 +1,5 @@
 import { me } from '../data/site';
-import { initApiTest } from './api-test';
+import { initFlow } from './flow';
 import { startField } from './field';
 import { createIntro } from './intro';
 import { runLoader } from './loader';
@@ -73,7 +73,7 @@ $<HTMLAnchorElement>('#cv-open').addEventListener('click', (e) => {
 $('#cv-close').addEventListener('click', () => cv.close());
 cv.addEventListener('click', (e) => { if (e.target === cv) cv.close(); }); // a click on the backdrop
 
-initApiTest();
+if (document.querySelector('#flow')) initFlow(); // the API testing section can be hidden
 
 // Contact. Without a Web3Forms key this opens the visitor's email app, and says so.
 const form = $<HTMLFormElement>('#contact-form'), note = $<HTMLElement>('#form-note');

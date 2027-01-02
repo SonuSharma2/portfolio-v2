@@ -186,7 +186,3 @@ const parts = {
   contact: { email, phone, github, linkedin, instagram },
 };
 export const api: Record<string, unknown> = { ...parts, cv: parts };
-export const endpoints: [string, string][] = [
-  ['me', 'who I am'], ['experience', 'where I have worked'], ['skills', 'what I can do, and where I used it'], ['tools', 'what I test with'], ['projects', 'what I have tested and built'],
-  ['education', 'degrees and results'], ['certificates', 'courses and workshops'], ['languages', 'what I speak'], ['contact', 'how to reach me'], ['cv', 'everything in one call'],
-];
